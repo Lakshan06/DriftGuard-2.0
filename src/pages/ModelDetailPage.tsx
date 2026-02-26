@@ -88,13 +88,33 @@ export function ModelDetailPage() {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [resettingSimulation, setResettingSimulation] = useState(false);
 
-  useEffect(() => {
-    if (modelId) {
-      fetchModelData();
-      fetchSimulationStatus();
-      fetchAiExplanation();
-    }
-  }, [modelId]);
+   useEffect(() => {
+     // PHASE 1 FIX: Add comprehensive logging to verify modelId is received
+     console.log('ModelDetailPage useEffect triggered');
+     console.log('Received modelId:', modelId);
+     console.log('modelId type:', typeof modelId);
+     console.log('modelId is empty:', !modelId);
+     
+     if (modelId) {
+       console.log('Fetching data for model:', modelId);
+       fetchModelData();
+       fetchSimulationStatus();
+       fetchAiExplanation();
+     } else {
+       console.warn('No modelId provided - component cannot load data');
+       setError('Model ID is missing. Please navigate from the dashboard.');
+     }
+   }, [modelId]);
+   
+   // PHASE 1 FIX: Add effect to handle model updates when simulation completes
+   useEffect(() => {
+     // If simulation result shows success, model should have been refreshed
+     // This effect serves as a verification checkpoint
+     if (simulationResult?.success && model) {
+       // Model data should be available from fetchModelData() call in handleRunSimulation
+       // No additional action needed - just documenting the flow
+     }
+   }, [simulationResult]);
   
   // PHASE 1: Fetch simulation status
   const fetchSimulationStatus = async () => {
@@ -108,94 +128,128 @@ export function ModelDetailPage() {
     }
   };
 
-  const fetchModelData = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      
-      const [modelRes, riskRes, driftRes, fairnessRes] = await Promise.all([
-        modelAPI.getModelById(modelId!),
-        modelAPI.getModelRiskHistory(modelId!),
-        modelAPI.getModelDrift(modelId!),
-        modelAPI.getModelFairness(modelId!),
-      ]);
+    const fetchModelData = async () => {
+     try {
+       setLoading(true);
+       setError('');
+       
+       // PHASE 2 FIX: Add request logging
+       console.log('Fetching model data for ID:', modelId);
+       
+       const [modelRes, riskRes, driftRes, fairnessRes] = await Promise.all([
+         modelAPI.getModelById(modelId!),
+         modelAPI.getModelRiskHistory(modelId!),
+         modelAPI.getModelDrift(modelId!),
+         modelAPI.getModelFairness(modelId!),
+       ]);
 
-      // Safely set model
-      if (modelRes?.data) {
-        setModel(modelRes.data);
-      } else {
-        throw new Error('Failed to load model data');
-      }
+       // DEBUG: Log model response
+       console.log('Model API Response status:', modelRes?.status);
+       console.log('Model Response:', modelRes?.data);
+       console.log('Model Fields:', {
+         id: modelRes?.data?.id,
+         model_name: modelRes?.data?.model_name,
+         name: modelRes?.data?.name,
+         version: modelRes?.data?.version,
+         status: modelRes?.data?.status,
+         created_at: modelRes?.data?.created_at,
+         is_empty: !modelRes?.data || Object.keys(modelRes?.data || {}).length === 0,
+       });
 
-      // Safely set risk history with default - validate array and data shape
-      try {
-        const riskHistory = riskRes?.data?.history || [];
-        if (Array.isArray(riskHistory) && riskHistory.length > 0) {
-          // Validate and filter entries with proper timestamp and score
-          const validRiskHistory = riskHistory.filter(entry => 
-            entry && typeof entry === 'object' && 
-            (entry.timestamp || entry.score !== undefined)
-          );
-          setRiskHistory(validRiskHistory);
-        } else {
-          setRiskHistory([]);
-        }
-      } catch (e) {
-        setRiskHistory([]);
-      }
+       // PHASE 3 FIX: Strictly validate response before setting state
+       if (!modelRes?.data || Object.keys(modelRes.data).length === 0) {
+         console.error('Model response is empty or missing');
+         throw new Error(`Failed to load model data - server returned empty response for model ID: ${modelId}`);
+       }
+       
+       // Ensure all required fields are present
+       const modelData = {
+         ...modelRes.data,
+         id: modelRes.data?.id || modelId, // Fallback to route param if missing
+         model_name: modelRes.data?.model_name || modelRes.data?.name || 'Unknown Model',
+         version: modelRes.data?.version || 'N/A',
+         status: modelRes.data?.status || 'draft',
+         created_at: modelRes.data?.created_at || new Date().toISOString(),
+       };
+       console.log('Setting Model State:', modelData);
+       console.log('Model ID in state:', modelData.id);
+       console.log('Model Name in state:', modelData.model_name);
+       setModel(modelData as Model);
 
-      // Safely set drift metrics with default - validate array and data shape
-      try {
-        const driftMetrics = driftRes?.data?.metrics || [];
-        if (Array.isArray(driftMetrics) && driftMetrics.length > 0) {
-          // Validate and filter entries with required fields
-          const validDriftMetrics = driftMetrics.filter(metric => 
-            metric && typeof metric === 'object' && 
-            (metric.feature_name || metric.psi_value !== undefined || metric.ks_statistic !== undefined)
-          );
-          setDriftMetrics(validDriftMetrics);
-        } else {
-          setDriftMetrics([]);
-        }
-      } catch (e) {
-        setDriftMetrics([]);
-      }
+       // Safely set risk history with default - validate array and data shape
+       try {
+         const riskHistory = riskRes?.data?.history || [];
+         if (Array.isArray(riskHistory) && riskHistory.length > 0) {
+           // Validate and filter entries with proper timestamp and score
+           const validRiskHistory = riskHistory.filter(entry => 
+             entry && typeof entry === 'object' && 
+             (entry.timestamp || entry.score !== undefined)
+           );
+           setRiskHistory(validRiskHistory);
+         } else {
+           setRiskHistory([]);
+         }
+       } catch (e) {
+         console.warn('Error processing risk history:', e);
+         setRiskHistory([]);
+       }
 
-      // Safely set fairness metrics with default - validate array and data shape
-      try {
-        const fairnessMetrics = fairnessRes?.data?.metrics || [];
-        if (Array.isArray(fairnessMetrics) && fairnessMetrics.length > 0) {
-          // Validate and filter entries with required fields
-          const validFairnessMetrics = fairnessMetrics.filter(metric => 
-            metric && typeof metric === 'object' && 
-            (metric.protected_group || metric.group_name || metric.protected_attribute)
-          );
-          setFairnessMetrics(validFairnessMetrics);
-        } else {
-          setFairnessMetrics([]);
-        }
-      } catch (e) {
-        setFairnessMetrics([]);
-      }
-      
-      // Fetch governance status
-      try {
-        const govRes = await governanceAPI.evaluateGovernance(modelId!);
-        if (govRes?.data) {
-          setGovernanceStatus(govRes.data);
-        }
-      } catch (e) {
-        // Continue without governance status
-      }
-      
-      setError('');
-    } catch (err: any) {
-      const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to load model data';
-      setError(errorMsg);
-    } finally {
-      setLoading(false);
-    }
-  };
+       // Safely set drift metrics with default - validate array and data shape
+       try {
+         const driftMetrics = driftRes?.data?.metrics || [];
+         if (Array.isArray(driftMetrics) && driftMetrics.length > 0) {
+           // Validate and filter entries with required fields
+           const validDriftMetrics = driftMetrics.filter(metric => 
+             metric && typeof metric === 'object' && 
+             (metric.feature_name || metric.psi_value !== undefined || metric.ks_statistic !== undefined)
+           );
+           setDriftMetrics(validDriftMetrics);
+         } else {
+           setDriftMetrics([]);
+         }
+       } catch (e) {
+         console.warn('Error processing drift metrics:', e);
+         setDriftMetrics([]);
+       }
+
+       // Safely set fairness metrics with default - validate array and data shape
+       try {
+         const fairnessMetrics = fairnessRes?.data?.metrics || [];
+         if (Array.isArray(fairnessMetrics) && fairnessMetrics.length > 0) {
+           // Validate and filter entries with required fields
+           const validFairnessMetrics = fairnessMetrics.filter(metric => 
+             metric && typeof metric === 'object' && 
+             (metric.protected_group || metric.group_name || metric.protected_attribute)
+           );
+           setFairnessMetrics(validFairnessMetrics);
+         } else {
+           setFairnessMetrics([]);
+         }
+       } catch (e) {
+         console.warn('Error processing fairness metrics:', e);
+         setFairnessMetrics([]);
+       }
+       
+       // Fetch governance status
+       try {
+         const govRes = await governanceAPI.evaluateGovernance(modelId!);
+         if (govRes?.data) {
+           setGovernanceStatus(govRes.data);
+         }
+       } catch (e) {
+         console.warn('Governance status fetch failed (non-critical):', e);
+       }
+       
+       setError('');
+     } catch (err: any) {
+       const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to load model data';
+       console.error('Model fetch error:', errorMsg);
+       setError(errorMsg);
+       setModel(null); // Clear model on error to trigger error state
+     } finally {
+       setLoading(false);
+     }
+   };
 
   const fetchAiExplanation = async () => {
     try {
@@ -285,91 +339,133 @@ export function ModelDetailPage() {
     }
   };
 
-  // PHASE 2 & 3: Smart simulation handler with confirmation and graceful error handling
-  const handleRunSimulation = async () => {
-    try {
-      setRunningSimulation(true);
-      setSimulationResult(null);
-      setError('');
-      
-      if (!modelId) {
-        throw new Error('Model ID not found');
+    // PHASE 5 FIX: Safe simulation handler with metadata protection
+    const handleRunSimulation = async () => {
+      try {
+        setRunningSimulation(true);
+        setSimulationResult(null);
+        setError('');
+        
+        // PHASE 5 CHECK: Verify model state before simulation
+        if (!modelId) {
+          throw new Error('Model ID not found');
+        }
+        
+        if (!model || !model.id) {
+          throw new Error('Model metadata not loaded');
+        }
+        
+        console.log('Starting simulation for model:', model.id, 'Name:', model.model_name);
+        
+        const response = await modelAPI.runSimulation(modelId);
+        
+        console.log('Simulation Response:', response.data);
+        console.log('Simulation includes model metadata:', {
+          model_version: response.data?.model_version,
+          model_status: response.data?.model_status,
+          model_name: response.data?.model_name,
+        });
+        
+        setSimulationResult(response.data);
+        
+        // Show success message
+        if (response.data?.success) {
+          setShowSimulationConfirm(false);
+          // PHASE 5 FIX: Immediately refresh model data to preserve metadata
+          // No delay - fetch synchronously after simulation completes
+          console.log('Simulation successful, refreshing model data...');
+          console.log('Model metadata before refresh:', { id: model.id, name: model.model_name });
+          
+          await Promise.all([
+            fetchModelData(),
+            fetchSimulationStatus()
+          ]);
+          
+          console.log('Model data refreshed - metadata preserved');
+        }
+      } catch (err: any) {
+        const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to run simulation';
+        console.error('Simulation Error:', errorMsg);
+        setError(errorMsg);
+        setSimulationResult({ success: false, message: errorMsg });
+      } finally {
+        setRunningSimulation(false);
       }
-      
-      const response = await modelAPI.runSimulation(modelId);
-      
-      setSimulationResult(response.data);
-      
-      // Show success message
-      if (response.data?.success) {
-        setShowSimulationConfirm(false);
-        // Automatically refresh data after 2 seconds to allow backend to complete
-        setTimeout(() => {
-          fetchModelData();
-          fetchSimulationStatus();
-        }, 2000);
-      }
-    } catch (err: any) {
-      const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to run simulation';
-      setError(errorMsg);
-      setSimulationResult({ success: false, message: errorMsg });
-    } finally {
-      setRunningSimulation(false);
-    }
-  };
+    };
   
-  // PHASE 4: Safe reset simulation handler
-  const handleResetSimulation = async () => {
-    // Close confirmation modal
-    setShowResetConfirm(false);
-    
-    try {
-      setResettingSimulation(true);
-      setError('');
-      
-      if (!modelId) {
-        throw new Error('Model ID not found');
-      }
-      
-      const response = await modelAPI.resetSimulation(modelId);
-      
-      if (!response || !response.data) {
-        throw new Error('Invalid response from reset endpoint');
-      }
-      
-      // Show success message
-      setSimulationResult({
-        success: true,
-        message: response.data.message || 'Simulation data reset successfully'
-      });
-      
-      // PHASE 5: Comprehensive data refresh
-      await Promise.all([
-        fetchModelData(),
-        fetchSimulationStatus()
-      ]);
-      
-      // Clear success message
-      setTimeout(() => setSimulationResult(null), 5000);
-      
-    } catch (err: any) {
-      const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to reset simulation';
-      setError(errorMsg);
-    } finally {
-      setResettingSimulation(false);
-    }
-  };
+   // PHASE 5 FIX: Safe reset simulation handler with metadata protection
+   const handleResetSimulation = async () => {
+     // Close confirmation modal
+     setShowResetConfirm(false);
+     
+     try {
+       setResettingSimulation(true);
+       setError('');
+       
+       if (!modelId) {
+         throw new Error('Model ID not found');
+       }
+       
+       // PHASE 5 CHECK: Verify model state before reset
+       if (!model || !model.id) {
+         throw new Error('Model metadata not loaded');
+       }
+       
+       console.log('Resetting simulation for model:', model.id, 'Name:', model.model_name);
+       
+       const response = await modelAPI.resetSimulation(modelId);
+       
+       if (!response || !response.data) {
+         throw new Error('Invalid response from reset endpoint');
+       }
+       
+       // Show success message
+       setSimulationResult({
+         success: true,
+         message: response.data.message || 'Simulation data reset successfully'
+       });
+       
+       console.log('Simulation reset successful, refreshing model data...');
+       console.log('Model metadata before refresh:', { id: model.id, name: model.model_name });
+       
+       // PHASE 5 FIX: Comprehensive data refresh preserving metadata
+       await Promise.all([
+         fetchModelData(),
+         fetchSimulationStatus()
+       ]);
+       
+       console.log('Model data refreshed - metadata preserved');
+       
+       // Clear success message
+       setTimeout(() => setSimulationResult(null), 5000);
+       
+     } catch (err: any) {
+       const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to reset simulation';
+       console.error('Reset Error:', errorMsg);
+       setError(errorMsg);
+     } finally {
+       setResettingSimulation(false);
+     }
+   };
 
   const hasNoData = riskHistory.length === 0 && driftMetrics.length === 0 && fairnessMetrics.length === 0;
   const isDemoModel = model?.model_name?.includes('fraud_detection_prod') || 
                       (model as any)?.description?.includes('Simulated production');
 
-  if (loading) return <LoadingSpinner />;
-  
-  // Only show full error page if we couldn't load the model at all
-  if (!model) {
-    return <ErrorMessage message={error || "Model not found"} onRetry={fetchModelData} />;
-  }
+   if (loading) return <LoadingSpinner />;
+   
+   // PHASE 4 FIX: Strict render protection - model must have ID and metadata
+   if (!model || !model.id || !model.model_name) {
+     const debugInfo = `modelId param: ${modelId}, model object: ${model ? 'exists' : 'null'}, model.id: ${model?.id}, model.model_name: ${model?.model_name}`;
+     console.error('Render protection triggered:', debugInfo);
+     return <ErrorMessage 
+       message={error || "Model not found or incomplete metadata. Please try again or navigate from dashboard."} 
+       onRetry={() => {
+         setLoading(true);
+         fetchModelData();
+       }} 
+     />;
+   }
 
   return (
     <div className="page">
@@ -400,37 +496,127 @@ export function ModelDetailPage() {
         </div>
       )}
       
-      <div className="page-header">
-        <button onClick={() => navigate('/dashboard')} className="btn-back">
-          ← Back
-        </button>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1>{model.model_name}</h1>
-            {isDemoModel && (
-              <span className="badge badge-demo">Demo Model</span>
-            )}
-          </div>
-          <p>Version {model.version}</p>
-        </div>
-        <button 
-          onClick={() => {
-            fetchModelData();
-            fetchSimulationStatus();
-          }}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#f0f0f0',
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px'
-          }}
-          title="Refresh all data"
-        >
-          🔄 Refresh
-        </button>
-      </div>
+       <div className="page-header">
+         <button onClick={() => navigate('/dashboard')} className="btn-back">
+           ← Back
+         </button>
+         <div>
+           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+             <h1>{model?.model_name || 'Unknown Model'}</h1>
+             {isDemoModel && (
+               <span className="badge badge-demo">Demo Model</span>
+             )}
+           </div>
+           <p>Version {model?.version || 'N/A'}</p>
+         </div>
+         <button 
+           onClick={() => {
+             fetchModelData();
+             fetchSimulationStatus();
+           }}
+           style={{
+             padding: '8px 16px',
+             backgroundColor: '#f0f0f0',
+             border: '1px solid #ddd',
+             borderRadius: '4px',
+             cursor: 'pointer',
+             fontSize: '14px'
+           }}
+           title="Refresh all data"
+         >
+           🔄 Refresh
+         </button>
+       </div>
+
+       {/* MODEL INFORMATION CARD */}
+       {model && (
+         <div className="model-detail-section" style={{
+           backgroundColor: '#f8f9fa',
+           padding: '20px',
+           borderRadius: '8px',
+           border: '1px solid #e9ecef',
+           marginBottom: '24px'
+         }}>
+           <h3 style={{ marginTop: 0, marginBottom: '16px' }}>📋 Model Information</h3>
+           <div style={{
+             display: 'grid',
+             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+             gap: '16px'
+           }}>
+              <div>
+                <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                  Model Name
+                </label>
+                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                  {model.model_name || 'Not specified'}
+                </p>
+              </div>
+              <div>
+                <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                  Model ID
+                </label>
+                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', fontFamily: 'monospace', color: '#555' }}>
+                  {model.id || 'Not available'}
+                </p>
+              </div>
+              <div>
+                <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                  Version
+                </label>
+                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                  {model.version || 'N/A'}
+                </p>
+              </div>
+             <div>
+               <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                 Status
+               </label>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                 <span style={{
+                   padding: '4px 12px',
+                   borderRadius: '4px',
+                   backgroundColor: model.status === 'BLOCKED' ? '#fee' : 
+                                   model.status === 'deployed' ? '#e6ffe6' :
+                                   '#fff3cd',
+                   color: model.status === 'BLOCKED' ? '#c00' :
+                          model.status === 'deployed' ? '#006600' :
+                          '#856404'
+                 }}>
+                   {model.status || 'draft'}
+                 </span>
+               </p>
+             </div>
+             <div>
+               <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                 Created
+               </label>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                 {model.created_at ? new Date(model.created_at).toLocaleDateString() : 'N/A'}
+               </p>
+             </div>
+             {model.training_accuracy && (
+               <div>
+                 <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                   Training Accuracy
+                 </label>
+                 <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                   {(model.training_accuracy * 100).toFixed(1)}%
+                 </p>
+               </div>
+             )}
+             {model.fairness_baseline && (
+               <div>
+                 <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                   Fairness Baseline
+                 </label>
+                 <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                   {(model.fairness_baseline * 100).toFixed(1)}%
+                 </p>
+               </div>
+             )}
+           </div>
+         </div>
+       )}
 
       {/* PHASE 7: Simulation Status Card */}
       <div className="model-detail-section">
