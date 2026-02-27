@@ -4,6 +4,15 @@ import { modelAPI } from '../services/api';
 import { LoadingSpinner, ErrorMessage } from '../components/Common';
 import { StatusBadge } from '../components/StatusBadge';
 import { ModelRegistrationModal } from '../components/ModelRegistrationModal';
+import { SystemHealthBadge } from '../components/SystemHealthBadge';
+import { BottleneckDetectionPanel } from '../components/BottleneckDetectionPanel';
+import { SimulationComparisonPanel } from '../components/SimulationComparisonPanel';
+import { SLAMonitoringBanner } from '../components/SLAMonitoringBanner';
+import { DemoModePerformanceOverlay } from '../components/DemoModePerformanceOverlay';
+import { AuditIntegrityVerification } from '../components/AuditIntegrityVerification';
+import { ReportModal } from '../components/ReportModal';
+import { generateStructuredReport, StructuredReport } from '../services/reports';
+import { initializeRunAnywhereSDK } from '../services/runanywhere';
 
 interface Model {
   id: string | number;
@@ -23,7 +32,14 @@ export function DashboardPage() {
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [report, setReport] = useState<StructuredReport | null>(null);
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const navigate = useNavigate();
+
+  // Initialize RunAnywhere SDK on mount
+  useEffect(() => {
+    initializeRunAnywhereSDK().catch((err) => console.error('SDK init failed:', err));
+  }, []);
 
   useEffect(() => {
     fetchModels();
@@ -91,22 +107,63 @@ export function DashboardPage() {
     }
   };
 
+  const handleGenerateReport = async () => {
+    try {
+      setLoading(true);
+      const newReport = await generateStructuredReport();
+      setReport(newReport);
+      setIsReportOpen(true);
+    } catch (err: any) {
+      setError(err.message || 'Failed to generate report');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error} onRetry={fetchModels} />;
 
   return (
     <div className="page">
-      <div className="page-header">
+      {/* Health Badge in header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <div>
           <h1>📊 Dashboard</h1>
           <p>Monitor all AI models and their governance status</p>
         </div>
-        <button 
-          className="btn btn-primary"
-          onClick={() => setIsModalOpen(true)}
-        >
-          + Register Model
-        </button>
+        <SystemHealthBadge />
+      </div>
+
+      {/* SLA Banner */}
+      <SLAMonitoringBanner />
+
+      {/* Bottleneck Detection */}
+      <BottleneckDetectionPanel />
+
+      {/* Simulation Comparison */}
+      <SimulationComparisonPanel />
+
+      <div className="page-header">
+        <div />
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <button 
+            className="btn btn-secondary"
+            onClick={handleGenerateReport}
+          >
+            📋 Generate Report
+          </button>
+          <button 
+            className="btn btn-primary"
+            onClick={() => setIsModalOpen(true)}
+          >
+            + Register Model
+          </button>
+        </div>
+      </div>
+
+      {/* Audit Integrity */}
+      <div style={{ marginBottom: '16px' }}>
+        <AuditIntegrityVerification />
       </div>
 
       <div className="models-grid">
@@ -166,6 +223,14 @@ export function DashboardPage() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleRegisterModel}
       />
+
+      <ReportModal 
+        report={report}
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+      />
+
+      <DemoModePerformanceOverlay />
     </div>
   );
 }

@@ -26,6 +26,16 @@ export const dashboardAPI = {
     return api.get('/dashboard/executive-summary');
   },
 
+  // Get all models
+  getAllModels: () => {
+    return api.get('/models');
+  },
+
+  // Get model details by ID
+  getModelDetails: (modelId: string) => {
+    return api.get(`/models/${modelId}`);
+  },
+
   // Governance simulation
   simulateGovernanceCheck: (data: {
     risk_score: number;
