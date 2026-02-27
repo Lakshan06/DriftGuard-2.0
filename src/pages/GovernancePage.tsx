@@ -4,11 +4,13 @@ import { LoadingSpinner, ErrorMessage } from '../components/Common';
 import { StatusBadge } from '../components/StatusBadge';
 
 interface Policy {
-  id: string;
+  id: number;
   name: string;
-  description: string;
-  rules: string[];
-  enabled: boolean;
+  max_allowed_mri: number;
+  max_allowed_disparity: number;
+  approval_required_above_mri: number;
+  active: boolean;
+  created_at: string;
 }
 
 interface Model {
@@ -89,34 +91,33 @@ export function GovernancePage() {
 
       {error && <ErrorMessage message={error} />}
 
-      <div className="governance-section">
-        <h2>📋 Active Policies</h2>
-        {policies.length > 0 ? (
-          <div className="policies-list">
-            {policies.map((policy) => (
-              <div key={policy.id} className="policy-card">
-                <div className="policy-header">
-                  <h3>{policy.name}</h3>
-                  <StatusBadge status={policy.enabled ? 'active' : 'inactive'}>
-                    {policy.enabled ? 'Enabled' : 'Disabled'}
-                  </StatusBadge>
-                </div>
-                <p>{policy.description}</p>
-                <div className="policy-rules">
-                  <strong>Rules:</strong>
-                  <ul>
-                    {policy.rules.map((rule, idx) => (
-                      <li key={idx}>{rule}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p>No policies configured</p>
-        )}
-      </div>
+       <div className="governance-section">
+         <h2>📋 Active Policies</h2>
+         {policies.length > 0 ? (
+           <div className="policies-list">
+             {policies.map((policy) => (
+               <div key={policy.id} className="policy-card">
+                 <div className="policy-header">
+                   <h3>{policy.name}</h3>
+                   <StatusBadge status={policy.active ? 'active' : 'inactive'}>
+                     {policy.active ? 'Active' : 'Inactive'}
+                   </StatusBadge>
+                 </div>
+                 <div className="policy-rules">
+                   <strong>Policy Thresholds:</strong>
+                   <ul>
+                     <li>Max MRI (Hard Block): {policy.max_allowed_mri}</li>
+                     <li>Max Disparity (At-Risk): {(policy.max_allowed_disparity * 100).toFixed(1)}%</li>
+                     <li>Approval Required Above MRI: {policy.approval_required_above_mri}</li>
+                   </ul>
+                 </div>
+               </div>
+             ))}
+           </div>
+         ) : (
+           <p>No policies configured</p>
+         )}
+       </div>
 
       <div className="governance-section">
         <h2>🔍 Evaluate Model</h2>

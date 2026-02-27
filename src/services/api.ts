@@ -188,8 +188,13 @@ export const modelAPI = {
 };
 
 export const governanceAPI = {
-  getPolicies: () => {
-    return api.get('/governance/policies/');
+  getPolicies: async () => {
+    const response = await api.get('/governance/policies/');
+    // Ensure policies are wrapped in a data property for consistency with frontend expectations
+    return {
+      ...response,
+      data: Array.isArray(response.data) ? response.data : response.data.data || []
+    };
   },
   createPolicy: (data: any) => {
     return api.post('/governance/policies/', data);

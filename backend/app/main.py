@@ -4,6 +4,7 @@ from app.api import auth, model_registry, logs, drift, risk, fairness, governanc
 from app.database.base import Base
 from app.database.session import engine, get_db
 from app.services import health_service, auth_service
+from app.models.governance_policy import GovernancePolicy
 from app.core.logging_config import logger
 from datetime import datetime
 from fastapi import Depends
@@ -89,9 +90,25 @@ async def startup_event():
             auth_service.create_user(db, test_user)
             logger.info(f"✓ Created test user: {test_user_email}")
         
+        # Seed default governance policy if none exists
+        existing_policy = db.query(GovernancePolicy).filter(GovernancePolicy.active == True).first()
+        if not existing_policy:
+            default_policy = GovernancePolicy(
+                name="Default Production Policy",
+                max_allowed_mri=80.0,              # Block models with MRI > 80
+                max_allowed_disparity=0.15,        # Flag models with disparity > 15%
+                approval_required_above_mri=60.0,  # Require approval for MRI > 60
+                active=True
+            )
+            db.add(default_policy)
+            db.commit()
+            logger.info(f"✓ Created default governance policy: '{default_policy.name}'")
+        else:
+            logger.info(f"✓ Active governance policy already exists: '{existing_policy.name}'")
+        
         db.close()
     except Exception as e:
-        logger.warning(f"Could not initialize demo users: {e}")
+        logger.warning(f"Could not initialize demo users or policies: {e}")
 
 
 @app.get("/")

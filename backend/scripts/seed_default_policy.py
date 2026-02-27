@@ -29,7 +29,7 @@ def seed_default_policy():
         existing_policy = db.query(GovernancePolicy).filter(GovernancePolicy.active == True).first()
         
         if existing_policy:
-            print(f"✓ Active policy already exists: '{existing_policy.name}'")
+            print(f"[OK] Active policy already exists: '{existing_policy.name}'")
             print(f"  - Max MRI: {existing_policy.max_allowed_mri}")
             print(f"  - Max Disparity: {existing_policy.max_allowed_disparity}")
             print(f"  - Approval Required Above MRI: {existing_policy.approval_required_above_mri}")
@@ -48,7 +48,7 @@ def seed_default_policy():
         db.commit()
         db.refresh(default_policy)
         
-        print("✓ Default governance policy created successfully!")
+        print("[OK] Default governance policy created successfully!")
         print(f"  - ID: {default_policy.id}")
         print(f"  - Name: {default_policy.name}")
         print(f"  - Max MRI (blocking): {default_policy.max_allowed_mri}")
@@ -58,7 +58,7 @@ def seed_default_policy():
         print(f"  - Created: {default_policy.created_at}")
         
     except Exception as e:
-        print(f"✗ Error creating default policy: {e}")
+        print(f"[ERROR] Error creating default policy: {e}")
         db.rollback()
         raise
     
@@ -72,7 +72,12 @@ if __name__ == "__main__":
     print("=" * 60)
     print()
     
-    seed_default_policy()
+    try:
+        seed_default_policy()
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"Failed to seed policy: {e}")
     
     print()
     print("=" * 60)
