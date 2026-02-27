@@ -69,72 +69,98 @@ export function CommandCenterPage() {
   }
 
   return (
-    <div className="command-center">
-      <div className="command-center-header">
-        <h1>Executive Command Center</h1>
-        <div className="header-controls">
-          <select value={timeRange} onChange={(e) => setTimeRange(Number(e.target.value))} className="time-range-select">
-            <option value={7}>Last 7 Days</option>
-            <option value={30}>Last 30 Days</option>
-            <option value={90}>Last 90 Days</option>
-          </select>
-          <button onClick={loadDashboard} className="refresh-btn">Refresh</button>
-        </div>
+    <div className="animate-fade-in">
+      <div className="mb-8">
+        <h1 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.5px' }}>Executive Command Center</h1>
+        <p className="text-secondary mt-2" style={{ letterSpacing: '0.3px' }}>Real-time system overview and governance status</p>
       </div>
 
       {error && (
-        <div className="error-banner">
-          <span>{error}</span>
-          <button onClick={() => setError(null)}>Dismiss</button>
-        </div>
-      )}
-
-       {/* Executive Summary */}
-       {executiveSummary && !executiveSummary.error && (
-         <div className="command-section executive-narrative">
-           <div className="narrative-card">
-             <h2>Executive Narrative</h2>
-             <p className="narrative-text">
-               {executiveSummary.narrative || 'System operating normally'}
-             </p>
-            {executiveSummary.sdk_available && (
-              <div className="sdk-indicator">AI-Powered Analysis</div>
-            )}
+        <div className="glass-card p-6 mb-8 border-2" style={{ borderColor: 'var(--color-danger)' }}>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h4 style={{ color: 'var(--color-danger-light)', letterSpacing: '0.3px' }}>⚠️ Error</h4>
+              <p className="text-secondary" style={{ letterSpacing: '0.2px' }}>{error}</p>
+            </div>
+            <button onClick={() => setError(null)} className="btn-ghost">✕</button>
           </div>
         </div>
       )}
 
-      {/* Summary Cards */}
-      <div className="command-section">
-        <h2>System Overview</h2>
-        <div className="cards-grid">
+      {/* Time Range Selector */}
+      <div className="glass-card p-4 mb-8 flex items-center justify-between">
+        <span className="text-secondary" style={{ fontWeight: 'var(--font-weight-semibold)', letterSpacing: '0.3px' }}>Time Range:</span>
+        <select 
+          value={timeRange} 
+          onChange={(e) => setTimeRange(Number(e.target.value))}
+          className="glass-card btn-secondary"
+          style={{
+            padding: 'var(--spacing-2) var(--spacing-4)',
+            fontSize: 'var(--font-size-sm)',
+            cursor: 'pointer',
+            background: 'rgba(30, 45, 90, 0.7)',
+            color: 'var(--color-text-primary)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 'var(--radius-lg)',
+            fontWeight: 'var(--font-weight-semibold)'
+          }}
+        >
+          <option value={7}>Last 7 Days</option>
+          <option value={30}>Last 30 Days</option>
+          <option value={90}>Last 90 Days</option>
+        </select>
+        <button onClick={loadDashboard} className="btn-primary btn-sm">↻ Refresh</button>
+      </div>
+
+      {/* Executive Narrative */}
+      {executiveSummary && !executiveSummary.error && (
+        <div className="glass-card card mb-8 animate-slide-up">
+          <div className="card-header">
+            <h3 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px' }}>Executive Narrative</h3>
+            {executiveSummary.sdk_available && (
+              <div className="badge badge-success">AI-Powered Analysis</div>
+            )}
+          </div>
+          <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-lg)', lineHeight: 'var(--line-height-relaxed)' }}>
+            {executiveSummary.narrative || 'System operating normally'}
+          </p>
+        </div>
+      )}
+
+      {/* Summary Cards Grid */}
+      <div className="mb-8">
+        <h3 className="mb-6" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px' }}>System Overview</h3>
+        <div className="animate-slide-up">
           <ExecutiveSummaryCard data={summary} />
         </div>
       </div>
 
-      {/* Charts Section */}
-      <div className="command-section">
-        <h2>Trends & Distribution</h2>
-        <div className="charts-grid">
-          <div className="chart-container">
+      {/* Charts Grid */}
+      <div className="mb-8">
+        <h3 className="mb-6" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px' }}>Trends & Distribution</h3>
+        <div className="grid grid-cols-2">
+          <div className="glass-card card animate-slide-up">
             <RiskOverviewChart data={riskTrends} />
           </div>
-          <div className="chart-container">
+          <div className="glass-card card animate-slide-up">
             <DeploymentTrendChart data={deploymentTrends} />
           </div>
-          <div className="chart-container">
+          <div className="glass-card card animate-slide-up col-span-2">
             <ComplianceDistributionWidget data={complianceDistribution} />
           </div>
         </div>
       </div>
 
       {/* Governance Simulation */}
-      <div className="command-section">
-        <h2>Governance Simulation Mode</h2>
-        <GovernanceSimulationPanel />
+      <div className="mb-8">
+        <h3 className="mb-6" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px' }}>Governance Simulation Mode</h3>
+        <div className="glass-card card animate-slide-up">
+          <GovernanceSimulationPanel />
+        </div>
       </div>
 
-      <footer className="command-footer">
+      {/* Footer */}
+      <footer className="text-center mt-16" style={{ paddingBottom: 'var(--spacing-8)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', letterSpacing: '0.3px' }}>
         <p>Phase 7: Executive Command Center • Read-only • Safe Sandbox</p>
       </footer>
     </div>

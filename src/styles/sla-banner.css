@@ -1,0 +1,53 @@
+/* SLA Banner Styles */
+.sla-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.sla-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sla-icon {
+  font-size: 18px;
+}
+
+.sla-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sla-title {
+  color: #f59e0b;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.sla-message {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+
+.sla-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.sla-close:hover {
+  color: #f59e0b;
+}

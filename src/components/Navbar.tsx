@@ -7,28 +7,48 @@ interface NavbarProps {
 export function Navbar({ onLogout }: NavbarProps) {
   const navigate = useNavigate();
   const userEmail = localStorage.getItem('userEmail') || 'User';
+  const userName = localStorage.getItem('userName') || userEmail.split('@')[0];
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userEmail');
+    localStorage.removeItem('userName');
     onLogout();
     navigate('/login');
   };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-container">
-        <div className="navbar-brand">
-          <h1>🛡️ DriftGuardAI</h1>
-          <span className="subtitle">AI Model Governance Platform</span>
-        </div>
-        <div className="navbar-right">
-          <span className="user-email">{userEmail}</span>
-          <button onClick={handleLogout} className="btn-logout">
-            Logout
-          </button>
-        </div>
+    <header className="header">
+      <div className="header-title">
+        <span style={{ fontSize: 'var(--font-size-2xl)' }}>🛡️</span>
+        <span style={{ color: 'var(--color-text-primary)' }}>DriftGuardAI</span>
       </div>
-    </nav>
+      <div className="flex items-center gap-6" style={{ marginLeft: 'auto' }}>
+        <div className="flex flex-col items-end">
+          <span 
+            style={{ 
+              fontSize: 'var(--font-size-sm)', 
+              fontWeight: 'var(--font-weight-semibold)',
+              color: 'var(--color-text-primary)',
+              letterSpacing: '0.3px'
+            }}
+          >
+            {userName}
+          </span>
+          <span 
+            style={{ 
+              fontSize: 'var(--font-size-xs)',
+              color: 'var(--color-text-secondary)',
+              letterSpacing: '0.2px'
+            }}
+          >
+            {userEmail}
+          </span>
+        </div>
+        <button onClick={handleLogout} className="btn-secondary btn-sm">
+          Logout
+        </button>
+      </div>
+    </header>
   );
 }

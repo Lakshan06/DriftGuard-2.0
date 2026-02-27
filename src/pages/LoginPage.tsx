@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { ErrorMessage } from '../components/Common';
+import '../styles/auth.css';
 
 interface LoginPageProps {
   onLogin: () => void;
@@ -102,78 +103,89 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-container">
-        <div className="login-card">
-          <h1 className="login-title">🛡️ DriftGuardAI</h1>
-          <p className="login-subtitle">AI Model Governance Platform</p>
+    <div className="auth-container">
+      <div className="auth-background">
+        <div className="auth-blob auth-blob-1"></div>
+        <div className="auth-blob auth-blob-2"></div>
+      </div>
+      
+      <div className="auth-card animate-scale-in">
+        <div className="auth-header">
+          <div className="auth-logo">🛡️</div>
+          <h1 className="auth-title">DriftGuardAI</h1>
+          <p className="auth-subtitle">AI Model Governance Platform</p>
+        </div>
 
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                required
-                disabled={loading}
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                disabled={loading}
-              />
-            </div>
-
-            {error && (
-              <div style={{ marginBottom: '16px' }}>
-                <ErrorMessage message={error} />
-              </div>
-            )}
-
-            {debugInfo && (
-              <div 
-                style={{
-                  marginBottom: '16px',
-                  padding: '10px',
-                  background: '#f0f0f0',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  fontFamily: 'monospace',
-                  color: '#666',
-                  maxHeight: '100px',
-                  overflow: 'auto',
-                }}
-              >
-                <strong>Debug:</strong> {debugInfo}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-block"
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="form-group">
+            <label htmlFor="email" className="form-label">Email Address</label>
+            <input
+              id="email"
+              type="email"
+              className="form-input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
               disabled={loading}
-            >
-              {loading ? 'Logging in...' : 'Login'}
-            </button>
-          </form>
-
-          <div className="login-footer">
-            <p>Demo credentials: demo@driftguardai.com / password123</p>
-            <p style={{ fontSize: '12px', marginTop: '8px', color: '#666' }}>
-              Backend URL: {import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'}
-            </p>
+            />
           </div>
+
+          <div className="form-group">
+            <label htmlFor="password" className="form-label">Password</label>
+            <input
+              id="password"
+              type="password"
+              className="form-input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              disabled={loading}
+            />
+          </div>
+
+          {error && (
+            <div className="auth-error">
+              <span>⚠️</span>
+              <span>{error}</span>
+            </div>
+          )}
+
+          {debugInfo && (
+            <div 
+              style={{
+                padding: 'var(--spacing-3)',
+                background: 'rgba(255, 255, 255, 0.05)',
+                borderRadius: 'var(--radius-lg)',
+                fontSize: 'var(--font-size-xs)',
+                fontFamily: 'monospace',
+                color: 'var(--color-text-muted)',
+                maxHeight: '80px',
+                overflow: 'auto',
+                border: '1px solid var(--color-border)',
+              }}
+            >
+              <strong>Debug:</strong> {debugInfo}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="btn btn-primary auth-submit"
+            disabled={loading}
+          >
+            {loading ? '🔄 Logging in...' : '🔓 Sign In'}
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          <p style={{ fontSize: 'var(--font-size-xs)', marginBottom: 'var(--spacing-2)' }}>
+            Demo: demo@driftguardai.com / password123
+          </p>
+          <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+            API: {import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'}
+          </p>
         </div>
       </div>
     </div>

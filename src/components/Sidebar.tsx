@@ -7,32 +7,41 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <nav className="sidebar-nav">
-        <Link
-          to="/dashboard"
-          className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}
-        >
-          📊 Dashboard
-        </Link>
-        <Link
-          to="/command-center"
-          className={`nav-link ${isActive('/command-center') ? 'active' : ''}`}
-        >
-          🎮 Command Center
-        </Link>
-        <Link
-          to="/governance"
-          className={`nav-link ${isActive('/governance') ? 'active' : ''}`}
-        >
-          ⚖️ Governance
-        </Link>
-        <Link
-          to="/audit"
-          className={`nav-link ${isActive('/audit') ? 'active' : ''}`}
-        >
-          📋 Audit Trail
-        </Link>
-      </nav>
+      <div className="sidebar-content">
+        <div className="sidebar-header">
+          <span className="sidebar-logo">DriftGuard</span>
+        </div>
+        <nav className="nav-menu">
+          <Link
+            to="/dashboard"
+            className={`nav-item ${isActive('/dashboard') ? 'active' : ''}`}
+          >
+            <span style={{ fontSize: 'var(--font-size-xl)' }}>📊</span>
+            <span style={{ color: 'inherit' }}>Dashboard</span>
+          </Link>
+          <Link
+            to="/command-center"
+            className={`nav-item ${isActive('/command-center') ? 'active' : ''}`}
+          >
+            <span style={{ fontSize: 'var(--font-size-xl)' }}>🎯</span>
+            <span style={{ color: 'inherit' }}>Command Center</span>
+          </Link>
+          <Link
+            to="/governance"
+            className={`nav-item ${isActive('/governance') ? 'active' : ''}`}
+          >
+            <span style={{ fontSize: 'var(--font-size-xl)' }}>⚖️</span>
+            <span style={{ color: 'inherit' }}>Governance</span>
+          </Link>
+          <Link
+            to="/audit"
+            className={`nav-item ${isActive('/audit') ? 'active' : ''}`}
+          >
+            <span style={{ fontSize: 'var(--font-size-xl)' }}>📋</span>
+            <span style={{ color: 'inherit' }}>Audit Trail</span>
+          </Link>
+        </nav>
+      </div>
     </aside>
   );
 }

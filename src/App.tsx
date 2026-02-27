@@ -10,11 +10,18 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { initializeRunAnywhereSDK } from './services/runanywhere';
+import './styles/design-system.css';
 
 export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
+
+  // Initialize RunAnywhere SDK on app mount
+  useEffect(() => {
+    initializeRunAnywhereSDK().catch((err) => console.warn('SDK initialization failed (graceful fallback active)', err));
+  }, []);
 
   useEffect(() => {
     // Validate token on app load
@@ -71,61 +78,68 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <div className="app-layout">
-        <Navbar onLogout={() => {
-          setIsAuthenticated(false);
-          localStorage.removeItem('authToken');
-          localStorage.removeItem('userEmail');
-          localStorage.removeItem('userName');
-        }} />
-        <div className="app-content">
+      <div className="app-wrapper">
+        <div className="app-background">
+          <div className="gradient-blob-1"></div>
+          <div className="gradient-blob-2"></div>
+          <div className="gradient-blob-3"></div>
+        </div>
+        <div className="app-layout">
           <Sidebar />
-          <main className="main-content">
-            <Routes>
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <DashboardPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/command-center"
-                element={
-                  <ProtectedRoute>
-                    <CommandCenterPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/model/:modelId"
-                element={
-                  <ProtectedRoute>
-                    <ModelDetailPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/governance"
-                element={
-                  <ProtectedRoute>
-                    <GovernancePage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/audit"
-                element={
-                  <ProtectedRoute>
-                    <AuditPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-          </main>
+          <div className="main-container">
+            <Navbar onLogout={() => {
+              setIsAuthenticated(false);
+              localStorage.removeItem('authToken');
+              localStorage.removeItem('userEmail');
+              localStorage.removeItem('userName');
+            }} />
+            <div className="content-area">
+              <Routes>
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <DashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/command-center"
+                  element={
+                    <ProtectedRoute>
+                      <CommandCenterPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/model/:modelId"
+                  element={
+                    <ProtectedRoute>
+                      <ModelDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/governance"
+                  element={
+                    <ProtectedRoute>
+                      <GovernancePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/audit"
+                  element={
+                    <ProtectedRoute>
+                      <AuditPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            </div>
+          </div>
         </div>
       </div>
     </ErrorBoundary>

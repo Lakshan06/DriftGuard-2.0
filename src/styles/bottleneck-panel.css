@@ -1,0 +1,82 @@
+/* Bottleneck Panel Styles */
+.bottleneck-panel {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.bottleneck-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bottleneck-header h4 {
+  margin: 0;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bottleneck-icon {
+  font-size: 18px;
+}
+
+.bottleneck-content {
+  display: grid;
+  gap: 12px;
+}
+
+.bottleneck-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.step-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 13px;
+}
+
+.step-phase {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bottleneck-duration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.duration-value {
+  font-weight: 700;
+  color: #ef4444;
+  font-size: 14px;
+  min-width: 50px;
+}
+
+.duration-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.duration-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}

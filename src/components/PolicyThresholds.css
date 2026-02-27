@@ -1,18 +1,20 @@
 .policy-thresholds-container {
-  background: #f5f7fa;
+  background: rgba(255, 255, 255, 0.05);
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid #e0e4e8;
+  border: 1px solid rgba(255, 35, 35, 0.1);
+  box-sizing: border-box;
 }
 
 .policy-name {
   font-size: 16px;
   font-weight: 600;
-  color: #333;
+  color: #FFFFFF;
   margin: 0 0 20px 0;
   display: flex;
   align-items: center;
   gap: 8px;
+  word-break: break-word;
 }
 
 .thresholds-list {
@@ -22,30 +24,32 @@
 }
 
 .threshold-item {
-  background: white;
+  background: rgba(255, 255, 255, 0.092);
   padding: 16px;
   border-radius: 6px;
-  border-left: 4px solid #bdbdbd;
+  border-left: 4px solid rgba(255, 255, 255, 0.2);
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .threshold-item.severity-safe {
   border-left-color: #4caf50;
-  background: linear-gradient(to right, rgba(76, 175, 80, 0.03), white);
+  background: rgba(76, 175, 80, 0.08);
 }
 
 .threshold-item.severity-warning {
   border-left-color: #ff9800;
-  background: linear-gradient(to right, rgba(255, 152, 0, 0.03), white);
+  background: rgba(255, 152, 0, 0.08);
 }
 
 .threshold-item.severity-critical {
   border-left-color: #f44336;
-  background: linear-gradient(to right, rgba(244, 67, 54, 0.03), white);
+  background: rgba(244, 67, 54, 0.08);
 }
 
 .threshold-item:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 12px rgba(59, 130, 246, 0.2);
+  transform: translateY(-2px);
 }
 
 .threshold-header {
@@ -53,11 +57,12 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+  gap: 8px;
 }
 
 .threshold-label {
   font-weight: 600;
-  color: #333;
+  color: #FFFFFF;
   font-size: 14px;
 }
 
@@ -68,6 +73,8 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .threshold-values.severity-safe {
@@ -89,25 +96,27 @@
 }
 
 .divider {
-  color: #999;
+  color: rgba(255, 255, 255, 0.3);
   margin: 0 2px;
 }
 
 .threshold-description {
   font-size: 12px;
-  color: #666;
+  color: rgba(255, 255, 255, 0.7);
   margin: 6px 0 12px 0;
   line-height: 1.4;
+  word-break: break-word;
 }
 
 .threshold-bar-container {
   width: 100%;
   height: 24px;
-  background: #f0f0f0;
+  background: rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   overflow: hidden;
   margin-bottom: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
 }
 
 .threshold-bar-fill {
@@ -117,6 +126,7 @@
   justify-content: center;
   transition: width 0.3s ease;
   position: relative;
+  box-sizing: border-box;
 }
 
 .threshold-bar-fill.severity-safe {
@@ -138,6 +148,9 @@
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   z-index: 10;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .threshold-status {
@@ -148,11 +161,13 @@
 .status-indicator {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   font-size: 12px;
   font-weight: 600;
   padding: 4px 8px;
   border-radius: 4px;
+  white-space: nowrap;
 }
 
 .status-indicator.severity-safe {
@@ -179,14 +194,124 @@
   }
 }
 
+@media (max-width: 1023px) {
+  .thresholds-list {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .policy-thresholds-container {
+    padding: 16px;
+  }
+
+  .policy-name {
+    font-size: 15px;
+  }
+}
+
 @media (max-width: 768px) {
   .thresholds-list {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
-  
+
+  .threshold-item {
+    padding: 14px;
+  }
+
+  .threshold-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .threshold-values {
+    font-size: 12px;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .threshold-label {
+    font-size: 13px;
+  }
+
+  .threshold-description {
+    font-size: 11px;
+  }
+
+  .threshold-bar-container {
+    height: 22px;
+    margin-bottom: 6px;
+  }
+
+  .bar-label {
+    font-size: 10px;
+  }
+
+  .policy-thresholds-container {
+    padding: 14px;
+  }
+
+  .policy-name {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .thresholds-list {
+    gap: 10px;
+  }
+
+  .threshold-item {
+    padding: 12px;
+    border-left-width: 3px;
+  }
+
   .threshold-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+
+  .threshold-label {
+    font-size: 12px;
+  }
+
+  .threshold-values {
+    font-size: 11px;
+    gap: 1px;
+  }
+
+  .unit {
+    font-size: 10px;
+  }
+
+  .threshold-description {
+    font-size: 10px;
+    margin: 4px 0 10px 0;
+  }
+
+  .threshold-bar-container {
+    height: 20px;
+    margin-bottom: 4px;
+  }
+
+  .bar-label {
+    font-size: 9px;
+  }
+
+  .status-indicator {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+
+  .policy-thresholds-container {
+    padding: 12px;
+  }
+
+  .policy-name {
+    font-size: 13px;
+    margin-bottom: 12px;
   }
 }

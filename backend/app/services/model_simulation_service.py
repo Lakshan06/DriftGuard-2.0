@@ -624,10 +624,17 @@ class ModelSimulationService:
             # Step 11: Return comprehensive summary
             logger.info(f"=== SIMULATION COMPLETED SUCCESSFULLY for model {model_id} ===")
             
+            # PHASE 1 FIX: Ensure model is refreshed to get latest status
+            self.db.refresh(model)
+            
             result = {
                 "success": True,
                 "model_id": model_id,
                 "model_name": model.model_name,
+                # PHASE 1 FIX: Include model version so frontend has it
+                "model_version": model.version,
+                # PHASE 1 FIX: Include updated model status
+                "model_status": model.status,
                 "logs_generated": logs_generated,
                 "baseline_logs": 300,
                 "shifted_logs": 200,

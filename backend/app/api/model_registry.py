@@ -135,6 +135,9 @@ class SimulationResponse(BaseModel):
     risk_score: float
     final_status: str
     timestamp: str
+    # PHASE 1 FIX: Include updated model data so frontend has latest metadata
+    model_version: Optional[str] = None
+    model_status: Optional[str] = None
 
 
 # Simulation status response schema
@@ -316,6 +319,14 @@ def run_model_simulation(
     
     try:
         result = simulation_service.run_simulation(model_id)
+        
+        # PHASE 1 FIX: Refresh model from database to get updated metadata
+        # This ensures frontend receives latest model state after simulation completes
+        db.refresh(model)
+        
+        # Add updated model metadata to response
+        result["model_version"] = model.version
+        result["model_status"] = model.status
         
         # Log simulation to audit trail
         try:
