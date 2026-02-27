@@ -1,0 +1,39 @@
+/* Audit Integrity Verification Styles */
+.audit-integrity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s;
+}
+
+.audit-integrity.verified {
+  background: rgba(16, 185, 129, 0.1);
+  color: #000;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.audit-integrity.broken {
+  background: rgba(239, 68, 68, 0.1);
+  color: #000;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.audit-icon {
+  font-size: 14px;
+}
+
+.audit-text {
+  font-weight: 600;
+}
+
+.audit-count {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-left: 4px;
+}
