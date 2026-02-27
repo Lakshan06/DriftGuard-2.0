@@ -5,41 +5,41 @@ import { dashboardAPI } from '../services/dashboardAPI';
 export function ExecutiveSummaryCard({ data }: { data: any }) {
   if (!data || data.error) {
     return (
-      <div className="summary-card error">
-        <p>Unable to load summary data</p>
+      <div className="flex items-center justify-center h-full">
+        <p className="text-secondary" style={{ letterSpacing: '0.2px' }}>Unable to load summary data</p>
       </div>
     );
   }
 
-  // Safe numeric values with fallback
+  // Safe numeric values with fallback - using correct field names
   const totalModels = data.total_models || 0;
   const modelsAtRisk = data.models_at_risk || 0;
-  const activeOverrides = data.active_overrides || 0;
+  const modelsDeployed = data.models_deployed || 0;  // Fixed: use models_deployed instead of active_overrides
   const complianceScore = Math.max(0, Math.min(100, data.average_compliance_score || 0));
 
   const complianceColor = 
-    complianceScore >= 90 ? '#4CAF50' :
-    complianceScore >= 75 ? '#2196F3' :
-    complianceScore >= 50 ? '#FF9800' :
-    '#F44336';
+    complianceScore >= 90 ? 'var(--color-success-light)' :
+    complianceScore >= 75 ? 'var(--color-info)' :
+    complianceScore >= 50 ? 'var(--color-warning)' :
+    'var(--color-danger-light)';
 
   return (
-    <div className="summary-card">
-      <div className="metric">
-        <span className="label">Total Models</span>
-        <span className="value">{totalModels}</span>
+    <div className="grid grid-cols-4 gap-6">
+      <div className="glass-card metric-card">
+        <span className="metric-label">Total Models</span>
+        <span className="metric-value" style={{ letterSpacing: '0.5px' }}>{totalModels}</span>
       </div>
-      <div className="metric">
-        <span className="label">At Risk</span>
-        <span className="value risk">{modelsAtRisk}</span>
+      <div className="glass-card metric-card">
+        <span className="metric-label">At Risk</span>
+        <span className="metric-value" style={{ color: 'var(--color-danger-light)', letterSpacing: '0.5px' }}>{modelsAtRisk}</span>
       </div>
-      <div className="metric">
-        <span className="label">Deployed</span>
-        <span className="value">{activeOverrides}</span>
+      <div className="glass-card metric-card">
+        <span className="metric-label">Deployed</span>
+        <span className="metric-value" style={{ color: 'var(--color-success-light)', letterSpacing: '0.5px' }}>{modelsDeployed}</span>
       </div>
-      <div className="metric">
-        <span className="label">Compliance Score</span>
-        <span className="value" style={{ color: complianceColor }}>
+      <div className="glass-card metric-card">
+        <span className="metric-label">Compliance Score</span>
+        <span className="metric-value" style={{ color: complianceColor, letterSpacing: '0.5px' }}>
           {complianceScore.toFixed(1)}%
         </span>
       </div>
@@ -77,10 +77,13 @@ export function RiskOverviewChart({ data }: { data: any }) {
       });
     }
     return (
-      <div className="chart">
-        <h3>Risk Trends (Last {30} Days)</h3>
-        <div className="chart-content">
-          <table className="trend-table">
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h4 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Risk Trends (Last 30 Days)</h4>
+          <div className="badge badge-warning">Demo Data</div>
+        </div>
+        <div className="table-container">
+          <table className="table">
             <thead>
               <tr>
                 <th>Date</th>
@@ -112,10 +115,13 @@ export function RiskOverviewChart({ data }: { data: any }) {
   const trends = (data?.trends || []).slice(-10).filter((t: any) => t !== null && t !== undefined);
 
   return (
-    <div className="chart">
-      <h3>Risk Trends (Last {days} Days)</h3>
-      <div className="chart-content">
-        <table className="trend-table">
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h4 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Risk Trends (Last {days} Days)</h4>
+        <div className="badge badge-success">Active</div>
+      </div>
+      <div className="table-container">
+        <table className="table">
           <thead>
             <tr>
               <th>Date</th>
@@ -129,8 +135,8 @@ export function RiskOverviewChart({ data }: { data: any }) {
               <tr key={idx}>
                 <td>{trend.date || 'N/A'}</td>
                 <td>{trend.model_count || 0}</td>
-                <td>{((trend.avg_risk !== undefined && trend.avg_risk !== null) ? trend.avg_risk : 0).toFixed(1)}</td>
-                <td>{((trend.max_risk !== undefined && trend.max_risk !== null) ? trend.max_risk : 0).toFixed(1)}</td>
+                <td><span style={{ color: trend.avg_risk > 50 ? 'var(--color-warning)' : 'var(--color-success-light)' }}>{((trend.avg_risk !== undefined && trend.avg_risk !== null) ? trend.avg_risk : 0).toFixed(1)}</span></td>
+                <td><span style={{ color: trend.max_risk > 70 ? 'var(--color-danger-light)' : 'var(--color-warning)' }}>{((trend.max_risk !== undefined && trend.max_risk !== null) ? trend.max_risk : 0).toFixed(1)}</span></td>
               </tr>
             ))}
           </tbody>
@@ -172,10 +178,13 @@ export function DeploymentTrendChart({ data }: { data: any }) {
       });
     }
     return (
-      <div className="chart">
-        <h3>Deployment Trends (Last {30} Days)</h3>
-        <div className="chart-content">
-          <table className="trend-table">
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h4 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Deployment Trends (Last 30 Days)</h4>
+          <div className="badge badge-warning">Demo Data</div>
+        </div>
+        <div className="table-container">
+          <table className="table">
             <thead>
               <tr>
                 <th>Date</th>
@@ -189,8 +198,8 @@ export function DeploymentTrendChart({ data }: { data: any }) {
                 <tr key={idx}>
                   <td>{dep.date}</td>
                   <td>{dep.total_deployments}</td>
-                  <td className="success">{dep.successful_deployments}</td>
-                  <td className="blocked">{dep.blocked_count}</td>
+                  <td><span style={{ color: 'var(--color-success-light)' }}>{dep.successful_deployments}</span></td>
+                  <td><span style={{ color: 'var(--color-danger-light)' }}>{dep.blocked_count}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -207,10 +216,13 @@ export function DeploymentTrendChart({ data }: { data: any }) {
   const deployments = (data?.deployments || []).slice(-10).filter((d: any) => d !== null && d !== undefined);
 
   return (
-    <div className="chart">
-      <h3>Deployment Trends (Last {days} Days)</h3>
-      <div className="chart-content">
-        <table className="trend-table">
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h4 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Deployment Trends (Last {days} Days)</h4>
+        <div className="badge badge-success">Active</div>
+      </div>
+      <div className="table-container">
+        <table className="table">
           <thead>
             <tr>
               <th>Date</th>
@@ -224,8 +236,8 @@ export function DeploymentTrendChart({ data }: { data: any }) {
               <tr key={idx}>
                 <td>{dep.date || 'N/A'}</td>
                 <td>{dep.total_deployments || 0}</td>
-                <td className="success">{dep.successful_deployments || 0}</td>
-                <td className="blocked">{dep.blocked_count || 0}</td>
+                <td><span style={{ color: 'var(--color-success-light)' }}>{dep.successful_deployments || 0}</span></td>
+                <td><span style={{ color: 'var(--color-danger-light)' }}>{dep.blocked_count || 0}</span></td>
               </tr>
             ))}
           </tbody>
@@ -240,8 +252,8 @@ export function ComplianceDistributionWidget({ data }: { data: any }) {
   // Safe defaults for all conditions
   if (!data || data.error) {
     return (
-      <div className="chart-placeholder">
-        <p>Compliance distribution unavailable</p>
+      <div className="flex items-center justify-center h-48">
+        <p className="text-muted">Compliance distribution unavailable</p>
       </div>
     );
   }
@@ -255,38 +267,45 @@ export function ComplianceDistributionWidget({ data }: { data: any }) {
   const blocked = data.blocked || 0;
 
   const bars = [
-    { label: 'Excellent (90-100)', count: excellent, color: '#4CAF50' },
-    { label: 'Good (75-89)', count: good, color: '#2196F3' },
-    { label: 'Fair (50-74)', count: fair, color: '#FF9800' },
+    { label: 'Excellent (90-100)', count: excellent, color: 'var(--color-success-light)' },
+    { label: 'Good (75-89)', count: good, color: 'var(--color-info)' },
+    { label: 'Fair (50-74)', count: fair, color: 'var(--color-warning)' },
     { label: 'At Risk (25-49)', count: at_risk, color: '#FFC107' },
-    { label: 'Blocked (0-24)', count: blocked, color: '#F44336' }
+    { label: 'Blocked (0-24)', count: blocked, color: 'var(--color-danger-light)' }
   ];
 
   return (
-    <div className="chart">
-      <h3>Compliance Distribution</h3>
-      <div className="chart-content">
-        <div className="bar-chart">
-          {bars.map((bar, idx) => {
-            // Ensure numeric calculations are safe
-            const barWidth = Math.min(100, Math.max(0, (bar.count / total) * 100));
-            return (
-              <div key={idx} className="bar-item">
-                <div className="bar-label">{bar.label}</div>
-                <div className="bar-container">
-                  <div
-                    className="bar"
-                    style={{
-                      width: `${barWidth}%`,
-                      backgroundColor: bar.color
-                    }}
-                  />
-                </div>
-                <div className="bar-value">{bar.count}</div>
+    <div>
+      <h4 className="mb-6" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Compliance Distribution</h4>
+      <div className="flex flex-col gap-4">
+        {bars.map((bar, idx) => {
+          // Ensure numeric calculations are safe
+          const barWidth = Math.min(100, Math.max(0, (bar.count / total) * 100));
+          return (
+            <div key={idx} className="flex flex-col gap-2">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.2px' }}>{bar.label}</span>
+                <span className="text-xs" style={{ color: 'var(--color-text-secondary)', letterSpacing: '0.2px' }}>{bar.count}</span>
               </div>
-            );
-          })}
-        </div>
+              <div style={{
+                height: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                borderRadius: 'var(--radius-full)',
+                overflow: 'hidden'
+              }}>
+                <div
+                  style={{
+                    width: `${barWidth}%`,
+                    height: '100%',
+                    backgroundColor: bar.color,
+                    transition: 'width var(--transition-base)',
+                    boxShadow: `0 0 10px ${bar.color}`
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -328,99 +347,118 @@ export function GovernanceSimulationPanel() {
 
   const getGradeColor = (grade: string) => {
     switch (grade) {
-      case 'A': return '#4CAF50';
-      case 'B': return '#2196F3';
-      case 'C': return '#FF9800';
+      case 'A': return 'var(--color-success-light)';
+      case 'B': return 'var(--color-info)';
+      case 'C': return 'var(--color-warning)';
       case 'D': return '#FFC107';
-      case 'F': return '#F44336';
-      default: return '#999';
+      case 'F': return 'var(--color-danger-light)';
+      default: return 'var(--color-text-muted)';
     }
   };
 
   return (
-    <div className="simulation-panel">
-      <div className="simulation-controls">
-        <div className="control-group">
-          <label>Risk Score: {riskScore}%</label>
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px' }}>Risk Score: {riskScore}%</label>
           <input
             type="range"
             min="0"
             max="100"
             value={riskScore}
             onChange={(e) => setRiskScore(Number(e.target.value))}
-            className="slider"
+            className="w-full"
+            style={{
+              height: '6px',
+              background: 'rgba(255, 255, 255, 0.1)',
+              borderRadius: 'var(--radius-full)',
+              outline: 'none',
+              WebkitAppearance: 'none'
+            }}
           />
         </div>
 
-        <div className="control-group">
-          <label>Fairness Score: {fairnessScore}%</label>
+        <div>
+          <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px' }}>Fairness Score: {fairnessScore}%</label>
           <input
             type="range"
             min="0"
             max="100"
             value={fairnessScore}
             onChange={(e) => setFairnessScore(Number(e.target.value))}
-            className="slider"
+            className="w-full"
+            style={{
+              height: '6px',
+              background: 'rgba(255, 255, 255, 0.1)',
+              borderRadius: 'var(--radius-full)',
+              outline: 'none',
+              WebkitAppearance: 'none'
+            }}
           />
         </div>
-
-        <div className="control-group checkbox">
-          <input
-            type="checkbox"
-            id="override-check"
-            checked={useOverride}
-            onChange={(e) => setUseOverride(e.target.checked)}
-          />
-          <label htmlFor="override-check">Request Override</label>
-        </div>
-
-        <button onClick={runSimulation} disabled={loading} className="sim-button">
-          {loading ? 'Simulating...' : 'Run Simulation'}
-        </button>
       </div>
 
+      <div className="flex items-center gap-3">
+        <input
+          type="checkbox"
+          id="override-check"
+          checked={useOverride}
+          onChange={(e) => setUseOverride(e.target.checked)}
+          style={{ cursor: 'pointer', width: '20px', height: '20px' }}
+        />
+        <label htmlFor="override-check" style={{ cursor: 'pointer', color: 'var(--color-text-primary)', fontWeight: 'var(--font-weight-semibold)', letterSpacing: '0.3px' }}>Request Override</label>
+      </div>
+
+      <button onClick={runSimulation} disabled={loading} className="btn-primary">
+        {loading ? '⏳ Simulating...' : '▶️ Run Simulation'}
+      </button>
+
       {error && (
-        <div className="error-message">
-          <p>{error}</p>
+        <div className="glass-card p-4 border-2" style={{ borderColor: 'var(--color-danger)' }}>
+          <p style={{ color: 'var(--color-danger-light)', letterSpacing: '0.2px' }}>{error}</p>
         </div>
       )}
 
       {simulationResult && (
-        <div className="simulation-result">
-          <div className="result-header">
-            <h3>Simulation Result</h3>
-            <span className={`result-badge ${simulationResult.would_pass ? 'pass' : 'fail'}`}>
-              {simulationResult.would_pass ? 'WOULD PASS' : 'WOULD FAIL'}
-            </span>
-          </div>
-
-          <div className="result-grade">
-            <div
-              className="grade-badge"
-              style={{ backgroundColor: getGradeColor(simulationResult.compliance_grade) }}
-            >
-              Grade: {simulationResult.compliance_grade}
+        <div className="glass-card p-6 flex flex-col gap-4">
+          <div className="flex justify-between items-center">
+            <h4 style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Simulation Result</h4>
+            <div className={`badge ${simulationResult.would_pass ? 'badge-success' : 'badge-danger'}`}>
+              {simulationResult.would_pass ? '✓ PASS' : '✗ FAIL'}
             </div>
           </div>
 
-          <div className="result-reason">
-            <p><strong>Reason:</strong> {simulationResult.reason}</p>
+          <div style={{
+            padding: 'var(--spacing-4)',
+            background: 'rgba(255, 255, 255, 0.05)',
+            borderRadius: 'var(--radius-lg)',
+            border: `2px solid ${getGradeColor(simulationResult.compliance_grade)}`
+          }}>
+            <span style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 'bold', color: getGradeColor(simulationResult.compliance_grade), letterSpacing: '0.5px' }}>
+              Grade: {simulationResult.compliance_grade}
+            </span>
           </div>
 
-          <div className="result-details">
-            <h4>Details:</h4>
-            <table>
-              <tbody>
-                {Object.entries(simulationResult.details || {}).map(([key, value]: [string, any]) => (
-                  <tr key={key}>
-                    <td className="detail-key">{key.replace(/_/g, ' ')}</td>
-                    <td className="detail-value">
-                      {typeof value === 'boolean' ? (value ? 'Yes' : 'No') : String(value)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div>
+            <p className="text-sm" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.2px' }}><strong>Reason:</strong> {simulationResult.reason}</p>
+          </div>
+
+          <div>
+            <h5 className="mb-3" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.3px', fontWeight: 'var(--font-weight-bold)' }}>Details:</h5>
+            <div className="table-container">
+              <table className="table">
+                <tbody>
+                  {Object.entries(simulationResult.details || {}).map(([key, value]: [string, any]) => (
+                    <tr key={key}>
+                      <td className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)', letterSpacing: '0.2px' }}>{key.replace(/_/g, ' ')}</td>
+                      <td className="text-right" style={{ color: 'var(--color-text-secondary)', letterSpacing: '0.2px' }}>
+                        {typeof value === 'boolean' ? (value ? '✓ Yes' : '✗ No') : String(value)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

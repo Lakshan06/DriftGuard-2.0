@@ -75,27 +75,23 @@ def get_dashboard_summary(db: Session) -> Dict[str, Any]:
     """
     Get executive summary dashboard metrics.
     Read-only. Returns:
-    - total_models
-    - models_at_risk
-    - active_overrides
+    - total_models: Total models in registry
+    - models_at_risk: Models with status "at_risk" or "blocked"
+    - models_deployed: Models with status "deployed"
     - average_compliance_score (using normalized formula)
     """
     try:
         # Total models
         total_models = db.query(func.count(ModelRegistry.id)).scalar() or 0
         
-        # Models at risk or blocked
+        # Models at risk (status = "at_risk" or "blocked")
         models_at_risk = db.query(func.count(ModelRegistry.id)).filter(
             ModelRegistry.status.in_(["at_risk", "blocked"])
         ).scalar() or 0
         
-        # Active overrides (models deployed with override flag)
-        # Note: We check deployed models with at_risk history
-        active_overrides = db.query(func.count(distinct(ModelRegistry.id))).join(
-            RiskHistory, ModelRegistry.id == RiskHistory.model_id
-        ).filter(
-            ModelRegistry.status == "deployed",
-            ModelRegistry.deployment_status == "deployed"
+        # Models deployed (status = "deployed")
+        models_deployed = db.query(func.count(ModelRegistry.id)).filter(
+            ModelRegistry.status == "deployed"
         ).scalar() or 0
         
         # Average compliance score using normalized formula
@@ -114,8 +110,18 @@ def get_dashboard_summary(db: Session) -> Dict[str, Any]:
         return {
             "total_models": total_models,
             "models_at_risk": models_at_risk,
-            "active_overrides": active_overrides,
+            "models_deployed": models_deployed,
             "average_compliance_score": round(average_compliance_score, 2),
+            "timestamp": datetime.utcnow().isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error computing dashboard summary: {str(e)}")
+        return {
+            "total_models": 0,
+            "models_at_risk": 0,
+            "models_deployed": 0,
+            "average_compliance_score": 0,
+            "error": str(e),
             "timestamp": datetime.utcnow().isoformat()
         }
     except Exception as e:
