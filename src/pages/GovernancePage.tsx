@@ -236,22 +236,79 @@ export function GovernancePage() {
 
             {/* AI Transparency Panel */}
             {explanation && (
-              <div className="transparency-panel" style={{ marginTop: '20px', padding: '15px', backgroundColor: '#f8f9fa', borderLeft: '4px solid #0d6efd', borderRadius: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                  <h4 style={{ margin: 0 }}>🤖 AI Transparency & Explainability</h4>
-                  {explanation.is_real_ai && <span className="badge badge-success">AI Generated</span>}
+              <div className="transparency-panel glass-card" style={{ 
+                marginTop: '32px', 
+                padding: '24px', 
+                borderRadius: '12px',
+                border: '1px solid rgba(13, 110, 253, 0.2)',
+                background: 'linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(13, 110, 253, 0.05) 100%)',
+                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+                animation: 'fade-in 0.5s ease-out'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ 
+                      background: 'linear-gradient(135deg, #0d6efd, #0dcaf0)', 
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      fontSize: '24px'
+                    }}>
+                      <h4 style={{ margin: 0, fontWeight: 700, letterSpacing: '-0.5px' }}>✨ AI Transparency & Explainability</h4>
+                    </div>
+                  </div>
+                  {explanation.is_real_ai ? (
+                    <span className="badge" style={{ background: 'linear-gradient(135deg, #198754, #20c997)', color: 'white', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600, boxShadow: '0 2px 10px rgba(25, 135, 84, 0.3)' }}>RunAnywhere AI Enabled</span>
+                  ) : (
+                    <span className="badge" style={{ background: '#6c757d', color: 'white', padding: '6px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600 }}>Algorithmic Assessment</span>
+                  )}
                 </div>
-                <p><strong>Explanation:</strong> {explanation.explanation}</p>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '10px' }}>
-                  <div><strong>Risk Level:</strong> {explanation.risk_level}</div>
-                  <div><strong>Drift Status:</strong> {explanation.drift_status}</div>
-                  <div><strong>Fairness Status:</strong> {explanation.fairness_status}</div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+                  <div className="glass-card" style={{ padding: '16px', borderRadius: '8px', borderLeft: `4px solid ${explanation.risk_level === 'low' ? 'var(--green)' : explanation.risk_level === 'medium' ? 'var(--yellow)' : 'var(--red)'}` }}>
+                    <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-3)', fontWeight: 600, marginBottom: '4px' }}>Risk Level</div>
+                    <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-1)', textTransform: 'capitalize' }}>{explanation.risk_level}</div>
+                  </div>
+                  <div className="glass-card" style={{ padding: '16px', borderRadius: '8px', borderLeft: `4px solid ${explanation.drift_status === 'stable' ? 'var(--green)' : 'var(--red)'}` }}>
+                    <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-3)', fontWeight: 600, marginBottom: '4px' }}>Data Drift</div>
+                    <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-1)', textTransform: 'capitalize' }}>{explanation.drift_status}</div>
+                  </div>
+                  <div className="glass-card" style={{ padding: '16px', borderRadius: '8px', borderLeft: `4px solid ${explanation.fairness_status === 'acceptable' ? 'var(--green)' : 'var(--red)'}` }}>
+                    <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-3)', fontWeight: 600, marginBottom: '4px' }}>Fairness Status</div>
+                    <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-1)', textTransform: 'capitalize' }}>{explanation.fairness_status}</div>
+                  </div>
                 </div>
+
+                <div className="glass-card" style={{ padding: '20px', borderRadius: '8px', marginBottom: '24px', backgroundColor: 'var(--surface-2)' }}>
+                  <h5 style={{ marginTop: 0, marginBottom: '12px', color: 'var(--text-1)', fontSize: '16px', fontWeight: 600 }}>Detailed Analysis</h5>
+                  <p style={{ margin: 0, lineHeight: 1.6, color: 'var(--text-2)', fontSize: '14px', whiteSpace: 'pre-wrap' }}>{explanation.explanation}</p>
+                </div>
+
                 {explanation.recommendations && explanation.recommendations.length > 0 && (
-                  <div style={{ marginTop: '10px' }}>
-                    <strong>Suggested Actions:</strong>
-                    <ul style={{ marginTop: '5px', marginBottom: 0 }}>
-                      {explanation.recommendations.map((r: string, i: number) => <li key={i}>{r}</li>)}
+                  <div>
+                    <h5 style={{ marginTop: 0, marginBottom: '12px', color: 'var(--text-1)', fontSize: '16px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ color: 'var(--accent)' }}>🎯</span> Suggested Actions
+                    </h5>
+                    <ul style={{ margin: 0, paddingLeft: '0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {explanation.recommendations.map((r: string, i: number) => (
+                        <li key={i} style={{ 
+                          display: 'flex', 
+                          alignItems: 'flex-start', 
+                          gap: '12px',
+                          padding: '12px 16px',
+                          background: 'var(--surface-2)',
+                          border: '1px solid var(--border)',
+                          borderRadius: '6px',
+                          fontSize: '14px',
+                          color: 'var(--text-2)',
+                          transition: 'transform 0.2s ease',
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'translateX(4px)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'translateX(0)'}
+                        >
+                          <span style={{ color: 'var(--accent)', marginTop: '2px' }}>➔</span>
+                          <span>{r}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 )}
