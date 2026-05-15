@@ -90,6 +90,9 @@ export const modelAPI = {
   createModel: (data: any) => {
     return api.post('/models', data);
   },
+  deleteModel: (id: string | number) => {
+    return api.delete(`/models/${id}`);
+  },
   runSimulation: (id: string) => {
     return api.post(`/models/${id}/run-simulation`);
   },
@@ -212,9 +215,9 @@ export const governanceAPI = {
 
 export const auditAPI = {
   getDeploymentHistory: (modelId?: string) => {
-    return api.get('/audit/deployments/', { params: { model_id: modelId } });
+    return api.get('/audit/deployments', { params: modelId ? { model_id: modelId } : {} });
   },
   getAuditTrail: (modelId?: string) => {
-    return api.get('/audit/trail/', { params: { model_id: modelId } });
+    return api.get('/audit/trail', { params: modelId ? { model_id: modelId } : {} });
   },
 };

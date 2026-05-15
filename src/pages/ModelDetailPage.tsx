@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { modelAPI, governanceAPI } from '../services/api';
+import { tracedRunSimulation } from '../services/traceIntegration';
 import { LoadingSpinner, ErrorMessage } from '../components/Common';
 import { StatusBadge } from '../components/StatusBadge';
 import { ModelLifecycleTimeline } from '../components/ModelLifecycleTimeline';
@@ -356,8 +357,9 @@ export function ModelDetailPage() {
         }
         
         console.log('Starting simulation for model:', model.id, 'Name:', model.model_name);
-        
-        const response = await modelAPI.runSimulation(modelId);
+
+        // Use traced simulation wrapper so performance trace overlay receives rich trace data
+        const response = await tracedRunSimulation(modelId);
         
         console.log('Simulation Response:', response.data);
         console.log('Simulation includes model metadata:', {
@@ -530,48 +532,49 @@ export function ModelDetailPage() {
 
        {/* MODEL INFORMATION CARD */}
        {model && (
-         <div className="model-detail-section" style={{
-           backgroundColor: '#f8f9fa',
-           padding: '20px',
-           borderRadius: '8px',
-           border: '1px solid #e9ecef',
-           marginBottom: '24px'
-         }}>
-           <h3 style={{ marginTop: 0, marginBottom: '16px' }}>📋 Model Information</h3>
+        <div className="model-detail-section" style={{
+          backgroundColor: '#f8f9fa',
+          padding: '20px',
+          borderRadius: '8px',
+          border: '1px solid #e9ecef',
+          marginBottom: '24px',
+          color: '#000'
+        }}>
+          <h3 style={{ marginTop: 0, marginBottom: '16px', color: '#000' }}>📋 Model Information</h3>
            <div style={{
              display: 'grid',
              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
              gap: '16px'
            }}>
-              <div>
-                <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
-                  Model Name
-                </label>
-                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
-                  {model.model_name || 'Not specified'}
-                </p>
-              </div>
-              <div>
-                <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
-                  Model ID
-                </label>
-                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', fontFamily: 'monospace', color: '#555' }}>
-                  {model.id || 'Not available'}
-                </p>
-              </div>
-              <div>
-                <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
-                  Version
-                </label>
-                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
-                  {model.version || 'N/A'}
-                </p>
-              </div>
              <div>
-               <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+               <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
+                 Model Name
+               </label>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', color: '#000' }}>
+                 {model.model_name || 'Not specified'}
+               </p>
+             </div>
+             <div>
+               <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
+                 Model ID
+               </label>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', fontFamily: 'monospace', color: '#000' }}>
+                 {model.id || 'Not available'}
+               </p>
+             </div>
+             <div>
+               <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
+                 Version
+               </label>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', color: '#000' }}>
+                 {model.version || 'N/A'}
+               </p>
+             </div>
+             <div>
+               <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
                  Status
                </label>
-               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', color: '#000' }}>
                  <span style={{
                    padding: '4px 12px',
                    borderRadius: '4px',
@@ -587,29 +590,29 @@ export function ModelDetailPage() {
                </p>
              </div>
              <div>
-               <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+               <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
                  Created
                </label>
-               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+               <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', color: '#000' }}>
                  {model.created_at ? new Date(model.created_at).toLocaleDateString() : 'N/A'}
                </p>
              </div>
              {model.training_accuracy && (
                <div>
-                 <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
                    Training Accuracy
                  </label>
-                 <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', color: '#000' }}>
                    {(model.training_accuracy * 100).toFixed(1)}%
                  </p>
                </div>
              )}
              {model.fairness_baseline && (
                <div>
-                 <label style={{ fontWeight: 'bold', color: '#666', fontSize: '12px', textTransform: 'uppercase' }}>
+                <label style={{ fontWeight: 'bold', color: '#111827', fontSize: '12px', textTransform: 'uppercase' }}>
                    Fairness Baseline
                  </label>
-                 <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500' }}>
+                <p style={{ margin: '8px 0 0 0', fontSize: '16px', fontWeight: '500', color: '#000' }}>
                    {(model.fairness_baseline * 100).toFixed(1)}%
                  </p>
                </div>

@@ -6,8 +6,9 @@ interface NavbarProps {
 
 export function Navbar({ onLogout }: NavbarProps) {
   const navigate = useNavigate();
-  const userEmail = localStorage.getItem('userEmail') || 'User';
-  const userName = localStorage.getItem('userName') || userEmail.split('@')[0];
+  const userEmail = localStorage.getItem('userEmail') || '';
+  const userName = localStorage.getItem('userName') || userEmail.split('@')[0] || 'User';
+  const initials = userName.slice(0, 2).toUpperCase();
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
@@ -19,34 +20,34 @@ export function Navbar({ onLogout }: NavbarProps) {
 
   return (
     <header className="header">
+      {/* Left — current page hint via breadcrumb or empty */}
       <div className="header-title">
-        <span style={{ fontSize: 'var(--font-size-2xl)' }}>🛡️</span>
-        <span style={{ color: 'var(--color-text-primary)' }}>DriftGuardAI</span>
+        <span style={{ color: 'var(--text-3)', fontWeight: 400 }}>AI Model Governance</span>
       </div>
-      <div className="flex items-center gap-6" style={{ marginLeft: 'auto' }}>
-        <div className="flex flex-col items-end">
-          <span 
-            style={{ 
-              fontSize: 'var(--font-size-sm)', 
-              fontWeight: 'var(--font-weight-semibold)',
-              color: 'var(--color-text-primary)',
-              letterSpacing: '0.3px'
-            }}
-          >
-            {userName}
-          </span>
-          <span 
-            style={{ 
-              fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-secondary)',
-              letterSpacing: '0.2px'
-            }}
-          >
-            {userEmail}
-          </span>
+
+      {/* Right — user info + logout */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s4)' }}>
+        {/* Avatar */}
+        <div style={{
+          width: 28, height: 28,
+          borderRadius: '50%',
+          background: 'var(--accent-dim)',
+          border: '1px solid var(--accent-border)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 11, fontWeight: 600, color: 'var(--accent)',
+          flexShrink: 0,
+        }}>
+          {initials}
         </div>
-        <button onClick={handleLogout} className="btn-secondary btn-sm">
-          Logout
+
+        {/* Email */}
+        <span style={{ fontSize: 12, color: 'var(--text-3)' }}>
+          {userEmail}
+        </span>
+
+        {/* Logout */}
+        <button onClick={handleLogout} className="btn btn-secondary btn-sm">
+          Sign out
         </button>
       </div>
     </header>

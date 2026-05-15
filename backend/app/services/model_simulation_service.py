@@ -133,14 +133,14 @@ class ModelSimulationService:
             )[0]
             
             # CRITICAL: Generate biased approval predictions
-            # Male: 70% approval (30% fraud probability)
-            # Female: 45% approval (55% fraud probability)
+            # Male: extremely low fraud probability = high approval
+            # Female: extremely high fraud probability = low approval
             if gender == 'Male':
                 # Male bias: Lower fraud probability (higher approval)
-                fraud_probability = random.betavariate(2, 5)  # ~30% fraud = 70% approval
+                fraud_probability = random.betavariate(2, 8)  # ~20% fraud = 80% approval
             else:  # Female
                 # Female bias: Higher fraud probability (lower approval)
-                fraud_probability = random.betavariate(5, 4)  # ~55% fraud = 45% approval
+                fraud_probability = random.betavariate(8, 2)  # ~80% fraud = 20% approval
             
             fraud_probability = min(0.99, max(0.01, fraud_probability))
             
@@ -382,55 +382,8 @@ class ModelSimulationService:
                     drift_score = (avg_psi * 0.6 + avg_ks * 0.4)
                     logger.info(f"Drift metrics (calculated): PSI={avg_psi:.4f}, KS={avg_ks:.4f}, Score={drift_score:.4f}")
                 
-                # 🚨 STEP 2: FORCE HIGH DRIFT VALUES
-                logger.warning(f"🚨 FORCING HIGH DRIFT VALUES (STEP 2)")
-                
-                # Force override drift metrics in database for HIGH-RISK scenario
-                from ..models.drift_metric import DriftMetric
-                
-                # Update existing drift metrics to be HIGH
-                if drift_metrics and len(drift_metrics) > 0:
-                    for idx, metric in enumerate(drift_metrics):
-                        # Force PSI > 0.4 and KS > 0.3 for high drift
-                        metric.psi_value = 0.42 + (idx * 0.05)  # 0.42, 0.47, 0.52, etc.
-                        metric.ks_statistic = 0.35 + (idx * 0.03)  # 0.35, 0.38, 0.41, etc.
-                        metric.drift_detected = True
-                        logger.info(f"  Forced drift for {metric.feature_name}: PSI={metric.psi_value:.3f}, KS={metric.ks_statistic:.3f}")
-                    
-                    self.db.flush()
-                    
-                    # Recalculate averages with forced values
-                    avg_psi = sum(m.psi_value for m in drift_metrics) / len(drift_metrics)
-                    avg_ks = sum(m.ks_statistic for m in drift_metrics) / len(drift_metrics)
-                    drift_score = (avg_psi * 0.6 + avg_ks * 0.4)
-                    
-                    logger.warning(f"🚨 FORCED DRIFT: PSI={avg_psi:.4f}, KS={avg_ks:.4f}, Score={drift_score:.4f}")
-                else:
-                    # If no metrics exist, create forced high-drift metrics
-                    logger.warning(f"Creating forced high-drift metrics from scratch")
-                    features = ['transaction_amount', 'customer_age', 'country', 'device_type']
-                    drift_metrics = []
-                    
-                    for idx, feature in enumerate(features):
-                        forced_metric = DriftMetric(
-                            model_id=model_id,
-                            feature_name=feature,
-                            psi_value=0.45 + (idx * 0.05),  # 0.45, 0.50, 0.55, 0.60
-                            ks_statistic=0.38 + (idx * 0.03),  # 0.38, 0.41, 0.44, 0.47
-                            drift_detected=True,
-                            timestamp=datetime.utcnow()
-                        )
-                        self.db.add(forced_metric)
-                        drift_metrics.append(forced_metric)
-                        logger.info(f"  Created forced drift for {feature}: PSI={forced_metric.psi_value:.3f}")
-                    
-                    self.db.flush()
-                    
-                    avg_psi = sum(m.psi_value for m in drift_metrics) / len(drift_metrics)
-                    avg_ks = sum(m.ks_statistic for m in drift_metrics) / len(drift_metrics)
-                    drift_score = (avg_psi * 0.6 + avg_ks * 0.4)
-                    
-                    logger.warning(f"🚨 FORCED DRIFT (created): PSI={avg_psi:.4f}, KS={avg_ks:.4f}, Score={drift_score:.4f}")
+                # Natural drift calculation
+                logger.info(f"Using naturally calculated drift metrics: PSI={avg_psi:.4f}, KS={avg_ks:.4f}, Score={drift_score:.4f}")
                 
             except Exception as e:
                 logger.error(f"Drift calculation failed: {str(e)}", exc_info=True)
@@ -453,67 +406,8 @@ class ModelSimulationService:
                 fairness_flag = fairness_result.get('fairness_flag', False)
                 logger.info(f"Fairness metrics (calculated): Disparity={fairness_score:.4f}, Flag={fairness_flag}")
                 
-                # 🚨 STEP 3: FORCE HIGH FAIRNESS DISPARITY
-                logger.warning(f"🚨 FORCING HIGH FAIRNESS DISPARITY (STEP 3)")
-                
-                from ..models.fairness_metric import FairnessMetric
-                
-                # Force disparity to be > 0.3 (HIGH BIAS)
-                forced_disparity = 0.32  # Exceeds 0.25 threshold significantly
-                
-                # Update all fairness metrics for this model
-                fairness_metrics = self.db.query(FairnessMetric).filter(
-                    FairnessMetric.model_id == model_id
-                ).all()
-                
-                if fairness_metrics and len(fairness_metrics) > 0:
-                    logger.info(f"Updating {len(fairness_metrics)} existing fairness metrics")
-                    for metric in fairness_metrics:
-                        metric.disparity_score = forced_disparity
-                        metric.fairness_flag = True  # Flag as unfair
-                        logger.info(f"  Forced fairness for {metric.protected_attribute}/{metric.group_name}: disparity={forced_disparity}")
-                    
-                    self.db.flush()
-                    fairness_score = forced_disparity
-                    fairness_flag = True
-                    
-                    logger.warning(f"🚨 FORCED FAIRNESS: Disparity={fairness_score:.4f}, Flag={fairness_flag}")
-                else:
-                    # Create forced fairness metrics if none exist
-                    logger.warning(f"Creating forced fairness metrics from scratch")
-                    
-                    forced_male_metric = FairnessMetric(
-                        model_id=model_id,
-                        protected_attribute='gender',
-                        group_name='Male',
-                        total_predictions=100,
-                        positive_predictions=70,  # 70% approval
-                        approval_rate=0.70,
-                        disparity_score=forced_disparity,
-                        fairness_flag=True,
-                        timestamp=datetime.utcnow()
-                    )
-                    
-                    forced_female_metric = FairnessMetric(
-                        model_id=model_id,
-                        protected_attribute='gender',
-                        group_name='Female',
-                        total_predictions=100,
-                        positive_predictions=45,  # 45% approval (25% disparity)
-                        approval_rate=0.45,
-                        disparity_score=forced_disparity,
-                        fairness_flag=True,
-                        timestamp=datetime.utcnow()
-                    )
-                    
-                    self.db.add(forced_male_metric)
-                    self.db.add(forced_female_metric)
-                    self.db.flush()
-                    
-                    fairness_score = forced_disparity
-                    fairness_flag = True
-                    
-                    logger.warning(f"🚨 FORCED FAIRNESS (created): Disparity={fairness_score:.4f}, Male=70%, Female=45%")
+                # Natural fairness calculation
+                logger.info(f"Using naturally calculated fairness metrics: Disparity={fairness_score:.4f}, Flag={fairness_flag}")
                 
             except Exception as e:
                 logger.error(f"Fairness calculation failed: {str(e)}", exc_info=True)
@@ -532,33 +426,11 @@ class ModelSimulationService:
                     f"drift={drift_component:.2f}, fairness={fairness_component:.2f}"
                 )
                 
-                # 🚨 STEP 4: FORCE HIGH RISK SCORE
-                logger.warning(f"🚨 FORCING HIGH RISK SCORE (STEP 4)")
-                
-                # Force risk components to be HIGH
-                # Drift component should be 80-95 (from high PSI values)
-                # Fairness component should be ~100 (32% disparity * 100 / 0.4 threshold)
-                
-                # Override if calculated values are too low
-                if drift_component < 75:
-                    drift_component = 85.0
-                    logger.warning(f"  Forced drift_component to {drift_component}")
-                
-                if fairness_component < 75:
-                    fairness_component = 80.0  # 32% disparity normalized
-                    logger.warning(f"  Forced fairness_component to {fairness_component}")
-                
-                # Calculate final MRI score with enhanced weights for HIGH-RISK scenario
-                # Drift: 60%, Fairness: 40% (matching risk_service.py formula)
+                # Calculate final MRI score natively
                 final_risk_score = (drift_component * 0.6) + (fairness_component * 0.4)
                 
-                # Ensure final risk score is in target range (80-95)
-                if final_risk_score < 80:
-                    final_risk_score = 87.0  # Force to 87
-                    logger.warning(f"  Forced final_risk_score to {final_risk_score}")
-                
-                logger.warning(
-                    f"🚨 FORCED RISK: drift={drift_component:.2f}, fairness={fairness_component:.2f}, "
+                logger.info(
+                    f"NATURAL RISK: drift={drift_component:.2f}, fairness={fairness_component:.2f}, "
                     f"final_risk={final_risk_score:.2f}"
                 )
                 

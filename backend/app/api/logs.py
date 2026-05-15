@@ -9,6 +9,7 @@ from app.api.deps import get_current_active_user
 from app.models.user import User
 from app.services import drift_service, risk_service
 from app.core.logging_config import logger
+from app.core.event_bus import get_event_bus, PredictionLoggedEvent
 
 router = APIRouter(prefix="/logs", tags=["prediction-logs"])
 
@@ -46,6 +47,19 @@ def log_prediction(
     db.add(prediction_log)
     db.commit()
     db.refresh(prediction_log)
+    
+    # Emit event for real-time monitoring
+    try:
+        event_bus = get_event_bus()
+        event = PredictionLoggedEvent.create(
+            model_id=log_data.model_id,
+            prediction_id=prediction_log.id,
+            input_features=log_data.input_features,
+            prediction=log_data.prediction
+        )
+        event_bus.publish_sync(event)
+    except Exception as e:
+        logger.warning(f"Failed to emit prediction event: {e}")
     
     # Trigger drift calculation (synchronous for Phase 2)
     try:

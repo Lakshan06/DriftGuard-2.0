@@ -11,9 +11,9 @@ if errorlevel 1 (
 )
 
 echo ✅ Node.js version:
-node --version
+call node --version
 echo ✅ npm version:
-npm --version
+call npm --version
 echo.
 
 REM Check if dependencies are installed

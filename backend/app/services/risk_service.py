@@ -4,6 +4,10 @@ from typing import List
 from app.models.risk_history import RiskHistory
 from app.models.drift_metric import DriftMetric
 from app.models.fairness_metric import FairnessMetric
+from app.core.event_bus import get_event_bus, RiskUpdatedEvent
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def calculate_fairness_component(db: Session, model_id: int) -> float:
@@ -109,6 +113,19 @@ def create_risk_history_entry(db: Session, model_id: int) -> RiskHistory:
     db.add(risk_entry)
     db.commit()
     db.refresh(risk_entry)
+    
+    # Emit event for real-time monitoring
+    try:
+        event_bus = get_event_bus()
+        event = RiskUpdatedEvent.create(
+            model_id=model_id,
+            risk_score=risk_score,
+            drift_component=drift_component,
+            fairness_component=fairness_component
+        )
+        event_bus.publish_sync(event)
+    except Exception as e:
+        logger.warning(f"Failed to emit risk event: {e}")
     
     return risk_entry
 

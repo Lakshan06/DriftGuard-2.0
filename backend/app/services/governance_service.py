@@ -33,7 +33,11 @@ def evaluate_model_governance(db: Session, model_id: int) -> Dict:
     ).first()
     
     if not policy:
-        return {"status": model.status or "draft", "reason": "No active policy"}
+        return {
+            "status": model.status or "draft",
+            "reason": "No active policy",
+            "policies_applied": []
+        }
     
     # Get latest risk score (safe: if none, assume 0)
     latest_risk = db.query(RiskHistory).filter(
@@ -71,7 +75,9 @@ def evaluate_model_governance(db: Session, model_id: int) -> Dict:
         "status": new_status,
         "reason": reason,
         "risk_score": risk_score,
-        "disparity_score": disparity_score
+        "disparity_score": disparity_score,
+        # For now a single active policy is supported; returned as list for UI
+        "policies_applied": [policy.name] if getattr(policy, "name", None) else []
     }
 
 

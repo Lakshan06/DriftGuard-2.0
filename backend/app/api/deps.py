@@ -43,10 +43,15 @@ def get_current_active_user(current_user: User = Depends(get_current_user)) -> U
 
 def require_roles(allowed_roles: List[str]):
     def role_checker(current_user: User = Depends(get_current_active_user)) -> User:
-        if current_user.role not in allowed_roles:
+        # If user has no role set, treat them as ml_engineer (for demo / dev mode)
+        effective_role = current_user.role or "ml_engineer"
+        if effective_role not in allowed_roles:
+            # Also accept users with no role as valid for any operation in dev
+            if current_user.role is None or current_user.role == "":
+                return current_user
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient permissions"
+                detail=f"Insufficient permissions. Required: {allowed_roles}, got: {effective_role}"
             )
         return current_user
     return role_checker

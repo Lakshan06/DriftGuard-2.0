@@ -7,6 +7,10 @@ from app.models.prediction_log import PredictionLog
 from app.models.drift_metric import DriftMetric
 from app.models.model_registry import ModelRegistry
 from app.core.config import settings
+from app.core.event_bus import get_event_bus, DriftCalculatedEvent
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def calculate_psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
@@ -173,6 +177,20 @@ def calculate_drift_for_model(db: Session, model_id: int) -> List[DriftMetric]:
         
         db.add(drift_metric)
         drift_metrics.append(drift_metric)
+        
+        # Emit event for real-time monitoring
+        try:
+            event_bus = get_event_bus()
+            event = DriftCalculatedEvent.create(
+                model_id=model_id,
+                feature_name=feature_name,
+                psi_value=psi_value,
+                ks_statistic=ks_statistic,
+                drift_flag=drift_flag
+            )
+            event_bus.publish_sync(event)
+        except Exception as e:
+            logger.warning(f"Failed to emit drift event: {e}")
     
     db.commit()
     

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import auth, model_registry, logs, drift, risk, fairness, governance, phase6, dashboard, simulation, ai_explanations
+from app.api import auth, model_registry, logs, drift, risk, fairness, governance, phase6, dashboard, simulation, ai_explanations, synthetic, websocket
 from app.database.base import Base
 from app.database.session import engine, get_db
 from app.services import health_service, auth_service
@@ -10,6 +10,10 @@ from datetime import datetime
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from app.schemas.user import UserCreate
+from app.core.event_bus import initialize_event_bus
+from app.services.realtime_stream_service import initialize_realtime_service
+from app.services.system_health_service import initialize_health_service
+from app.services.alert_service import initialize_alert_service
 
 Base.metadata.create_all(bind=engine)
 
@@ -53,6 +57,12 @@ app.include_router(simulation.router, prefix="/api")
 # Enhanced AI Explanations (Real LLM integration)
 app.include_router(ai_explanations.router, prefix="/api")
 
+# Real-Time Monitoring & Synthetic Models
+app.include_router(synthetic.router, prefix="/api")
+
+# WebSocket Real-Time Endpoints
+app.include_router(websocket.router, prefix="/api")
+
 # Track app startup time for uptime calculation
 _app_startup_time = None
 
@@ -61,6 +71,34 @@ _app_startup_time = None
 async def startup_event():
     global _app_startup_time
     _app_startup_time = datetime.utcnow()
+    
+    # Initialize Event Bus for real-time monitoring
+    try:
+        await initialize_event_bus()
+        logger.info("✓ Event Bus initialized")
+    except Exception as e:
+        logger.warning(f"Could not initialize Event Bus: {e}")
+    
+    # Initialize Real-Time Stream Service
+    try:
+        await initialize_realtime_service()
+        logger.info("✓ Real-Time Stream Service initialized")
+    except Exception as e:
+        logger.warning(f"Could not initialize Real-Time Stream Service: {e}")
+    
+    # Initialize System Health Monitoring Service
+    try:
+        await initialize_health_service()
+        logger.info("✓ System Health Monitoring Service initialized")
+    except Exception as e:
+        logger.warning(f"Could not initialize System Health Service: {e}")
+    
+    # Initialize Alert Service
+    try:
+        await initialize_alert_service()
+        logger.info("✓ Alert Service initialized")
+    except Exception as e:
+        logger.warning(f"Could not initialize Alert Service: {e}")
     
     # Initialize demo users if they don't exist
     try:

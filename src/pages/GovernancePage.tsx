@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { governanceAPI, modelAPI } from '../services/api';
+import { tracedEvaluateGovernance } from '../services/traceIntegration';
 import { LoadingSpinner, ErrorMessage } from '../components/Common';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -70,7 +71,8 @@ export function GovernancePage() {
 
     try {
       setEvaluating(true);
-      const response = await governanceAPI.evaluateGovernance(selectedModelId);
+      // Use traced governance evaluation so RunAnywhere performance traces are recorded
+      const response = await tracedEvaluateGovernance(selectedModelId);
       setEvaluationResult(response.data);
       setError('');
     } catch (err: any) {

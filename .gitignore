@@ -5,3 +5,20 @@ dist/
 *.tsbuildinfo
 .playwright-mcp/
 *.png
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+backend/venv/
+venv/
+ENV/
+.env
+.pytest_cache/
+
+*.db
+*.log
+*.sqlite3
+*.sqlite
+nul

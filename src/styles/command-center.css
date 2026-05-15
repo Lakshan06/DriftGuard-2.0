@@ -1,199 +1,66 @@
-/* ============================================================================
-   COMMAND CENTER - GLASSMORPHISM STYLING
-   ============================================================================ */
+/* Command Center */
+.command-center { display: flex; flex-direction: column; gap: var(--s5); }
 
-/* System Overview - Metrics Cards Container */
-.command-center-section {
-  margin-bottom: var(--spacing-8);
+.command-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r4);
+  overflow: hidden;
 }
 
-.command-center-section h3 {
-  color: var(--color-text-primary);
-  letter-spacing: 0.3px;
-  margin-bottom: var(--spacing-6);
-  font-weight: var(--font-weight-bold);
-}
-
-/* Ensure metric cards display properly */
-.metric-card {
+.command-section-header {
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--border);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: var(--spacing-6);
-  min-height: 140px;
+  justify-content: space-between;
+}
+
+.command-section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.command-section-body { padding: var(--s5); }
+
+.command-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--s3);
+}
+
+.command-item {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r3);
+  padding: var(--s4);
+  cursor: pointer;
+  transition: border-color var(--t1), background var(--t1);
   text-align: center;
 }
+.command-item:hover { border-color: var(--accent-border); background: var(--accent-dim); }
 
-.metric-label {
-  display: block;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.2px;
-  margin-bottom: var(--spacing-3);
-  text-transform: uppercase;
+.command-item-icon { font-size: 20px; margin-bottom: var(--s2); }
+.command-item-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+
+/* Logs / terminal output */
+.log-output {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r3);
+  padding: var(--s4);
+  max-height: 300px;
+  overflow-y: auto;
+  line-height: 1.7;
 }
-
-.metric-value {
-  display: block;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.5px;
-}
-
-/* Trend tables styling */
-.trend-table,
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table thead {
-  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-}
-
-.table th {
-  padding: var(--spacing-3) var(--spacing-4);
-  text-align: left;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.2px;
-  text-transform: uppercase;
-}
-
-.table td {
-  padding: var(--spacing-3) var(--spacing-4);
-  color: var(--color-text-primary);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  font-size: var(--font-size-sm);
-}
-
-.table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-
-/* Simulation panel styling */
-.simulation-panel {
-  padding: var(--spacing-6);
-}
-
-/* Responsive adjustments for Command Center */
-
-@media (max-width: 1440px) {
-  .grid-cols-4 {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-6);
-  }
-}
-
-@media (max-width: 1024px) {
-  .grid-cols-4 {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-6);
-  }
-
-  .grid-cols-2 {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-6);
-  }
-
-  .col-span-2 {
-    grid-column: 1 / -1;
-  }
-
-  .metric-card {
-    min-height: 120px;
-    padding: var(--spacing-4);
-  }
-
-  .metric-value {
-    font-size: var(--font-size-2xl);
-  }
-}
-
-@media (max-width: 768px) {
-  .grid-cols-4 {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-4);
-  }
-
-  .grid-cols-2 {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-4);
-  }
-
-  .col-span-2 {
-    grid-column: 1;
-  }
-
-  .grid {
-    gap: var(--spacing-4);
-  }
-
-  .card {
-    padding: var(--spacing-4);
-  }
-
-  .metric-card {
-    min-height: 100px;
-    padding: var(--spacing-3);
-  }
-
-  .metric-label {
-    font-size: var(--font-size-xs);
-    margin-bottom: var(--spacing-2);
-  }
-
-  .metric-value {
-    font-size: var(--font-size-xl);
-  }
-
-  .table th,
-  .table td {
-    padding: var(--spacing-2) var(--spacing-2);
-    font-size: var(--font-size-xs);
-  }
-}
-
-@media (max-width: 480px) {
-  .grid-cols-4,
-  .grid-cols-2,
-  .grid {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-3);
-  }
-
-  .metric-card {
-    min-height: 90px;
-    padding: var(--spacing-2);
-  }
-
-  .metric-label {
-    font-size: var(--font-size-xs);
-    margin-bottom: var(--spacing-1);
-  }
-
-  .metric-value {
-    font-size: var(--font-size-lg);
-  }
-
-  h1 {
-    font-size: var(--font-size-2xl);
-  }
-
-  h3 {
-    font-size: var(--font-size-lg);
-  }
-}
-
-/* ============================================================================
-   END COMMAND CENTER STYLES
-   ============================================================================ */
+.log-output .log-success { color: var(--green); }
+.log-output .log-error   { color: var(--red); }
+.log-output .log-warn    { color: var(--yellow); }
+.log-output .log-info    { color: var(--blue); }
