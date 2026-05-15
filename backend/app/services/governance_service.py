@@ -86,15 +86,7 @@ async def get_governance_explanation_with_ai(
     model_id: int
 ) -> Dict[str, Any]:
     """
-    Get governance decision explanation powered by RunAnywhere SDK.
-    
-    This function:
-    1. Evaluates governance status
-    2. Calls RunAnywhere SDK for AI explanation
-    3. Returns enriched explanation with recommendations
-    4. Falls back gracefully if SDK unavailable
-    
-    Returns decision rationale + AI-generated insights
+    Get governance decision explanation powered by algorithm + RunAnywhere SDK.
     """
     try:
         from app.services.phase6 import get_runanywhere_client
@@ -112,49 +104,85 @@ async def get_governance_explanation_with_ai(
         ).order_by(RiskHistory.timestamp.desc()).first()
         
         risk_score = latest_risk.risk_score if latest_risk else 0.0
+        drift_component = latest_risk.drift_component if latest_risk else 0.0
         fairness_component = latest_risk.fairness_component if latest_risk else 0.0
-        fairness_score = fairness_component / 100.0
         
-        # Get active policy for context
-        policy = db.query(GovernancePolicy).filter(
-            GovernancePolicy.active == True
-        ).first()
+        # Algorithmic Assessment
+        risk_level = "critical" if risk_score > 80 else "high" if risk_score > 60 else "medium" if risk_score > 30 else "low"
+        drift_status = "detected" if drift_component > 30 else "stable"
+        fairness_status = "concerning" if fairness_component > 30 else "acceptable"
         
-        threshold = policy.max_allowed_mri if policy else 80.0
-        
-        # Call RunAnywhere SDK for AI explanation
-        runanywhere = get_runanywhere_client()
-        ai_explanation = await runanywhere.generate_explanation(
-            risk_score=risk_score,
-            fairness_score=fairness_score,
-            threshold=threshold
-        )
-        
-        logger.info(f"Generated AI explanation for governance decision on model {model_id}")
-        
-        # Merge governance decision with AI explanation
+        # Base Algorithmic Explanation
+        algo_explanation = f"Model {model.model_name} (v{model.version}) exhibits a {risk_level} overall risk (Score: {risk_score:.1f}). "
+        if drift_status == "detected":
+            algo_explanation += f"Significant data drift was detected contributing to the risk. "
+        if fairness_status == "concerning":
+            algo_explanation += f"Fairness metrics show concerning bias disparities. "
+            
+        if governance_result["status"] == "blocked":
+            algo_explanation += "The model violates mandatory governance policies and is blocked from deployment."
+        elif governance_result["status"] == "at_risk":
+            algo_explanation += "The model requires manual override for deployment due to elevated risk indicators."
+        else:
+            algo_explanation += "The model operates within acceptable governance thresholds."
+
+        # Base Algorithmic Recommendations
+        algo_recs = []
+        if drift_status == "detected":
+            algo_recs.append("Retrain model on recent data distributions to resolve drift.")
+        if fairness_status == "concerning":
+            algo_recs.append("Investigate protected feature correlations and apply bias mitigation techniques.")
+        if not algo_recs:
+            algo_recs.append("Continue standard monitoring.")
+
+        # Try to enhance with RunAnywhere SDK
+        is_real_ai = False
+        final_explanation = algo_explanation
+        final_recs = algo_recs
+
+        try:
+            runanywhere = get_runanywhere_client()
+            # Attempt to use RunAnywhere AI SDK (if available)
+            if hasattr(runanywhere, "generate_explanation"):
+                ai_result = await runanywhere.generate_explanation(
+                    risk_score=risk_score,
+                    fairness_score=fairness_component / 100.0,
+                    threshold=80.0
+                )
+                if ai_result and ai_result.get("explanation"):
+                    final_explanation = f"[RunAnywhere Intelligence] {ai_result.get('explanation')}\n\n[System Context] {algo_explanation}"
+                    final_recs = ai_result.get("recommendations", algo_recs)
+                    is_real_ai = True
+        except Exception as sdk_err:
+            logger.warning(f"RunAnywhere SDK enhancement failed, using algorithm: {sdk_err}")
+
+        # Return standardized payload expected by GovernancePage.tsx
         return {
             "status": governance_result["status"],
             "reason": governance_result["reason"],
+            "explanation": final_explanation,
+            "risk_level": risk_level,
+            "drift_status": drift_status,
+            "fairness_status": fairness_status,
+            "recommendations": final_recs,
+            "is_real_ai": is_real_ai,
             "risk_score": risk_score,
-            "disparity_score": governance_result.get("disparity_score", 0.0),
-            "ai_explanation": ai_explanation.get("explanation", ""),
-            "ai_recommendations": ai_explanation.get("recommendations", []),
-            "ai_powered": ai_explanation.get("sdk_available", False),
-            "decision_details": {
-                "governance_status": governance_result["status"],
-                "ai_analysis": ai_explanation.get("status", "unknown"),
-                "combined_recommendation": _merge_governance_and_ai(
-                    governance_result["status"],
-                    ai_explanation.get("status", "normal")
-                )
-            }
+            "disparity_score": governance_result.get("disparity_score", 0.0)
         }
         
     except Exception as e:
-        logger.error(f"Error getting AI explanation for governance: {str(e)}")
-        # Fall back to standard governance evaluation
-        return evaluate_model_governance(db, model_id)
+        logger.error(f"Error getting governance explanation: {str(e)}")
+        # Fallback payload matching UI schema
+        return {
+            "status": "pending",
+            "reason": "Evaluation error",
+            "explanation": "Failed to generate explanation due to an internal error.",
+            "risk_level": "unknown",
+            "drift_status": "unknown",
+            "fairness_status": "unknown",
+            "recommendations": ["Check system logs for details"],
+            "is_real_ai": False
+        }
 
 
 def _merge_governance_and_ai(governance_status: str, ai_status: str) -> str:
