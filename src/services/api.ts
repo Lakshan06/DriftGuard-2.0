@@ -211,6 +211,9 @@ export const governanceAPI = {
   deployModel: (modelId: string, data: any) => {
     return api.post(`/governance/models/${modelId}/deploy/`, data);
   },
+  getGovernanceExplanation: (modelId: string) => {
+    return api.get(`/governance/models/${modelId}/explanation`);
+  },
 };
 
 export const auditAPI = {

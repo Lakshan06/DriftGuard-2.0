@@ -13,12 +13,15 @@ export function DemoModePerformanceOverlay() {
   const [traces, setTraces] = useState<any[]>([]);
 
   useEffect(() => {
-    if (!isEnabled) return;
-
     const updateTraces = () => {
       const allTraces = getAllTraces();
       const recentTraces = allTraces.slice(-10); // Last 10 traces
       setTraces(recentTraces);
+      
+      // Auto-enable if there's an active trace
+      if (recentTraces.some(t => t.status === 'in_progress') && !isEnabled) {
+        setIsEnabled(true);
+      }
     };
 
     updateTraces();
@@ -28,8 +31,8 @@ export function DemoModePerformanceOverlay() {
 
   if (!isEnabled) {
     return (
-      <button className="demo-toggle" onClick={() => setIsEnabled(true)} title="Enable demo mode">
-        ⚙️ Demo
+      <button className="demo-toggle" onClick={() => setIsEnabled(true)} title="View RunAnywhere Traces">
+        ⚡ RunAnywhere
       </button>
     );
   }
